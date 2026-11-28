@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nosso Cantinho</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1e1f22">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
@@ -235,6 +238,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       <span id="pstatus"></span>
       <span class="sp"></span>
       <span id="net"></span>
+      <button class="btn sm" id="installBtn" hidden title="Instalar como app no computador">⬇ Instalar app</button>
       <button class="btn green sm" id="callBtn" hidden>📞 Entrar na chamada</button>
       <button class="ibtn" id="toggleChat" title="Mostrar/ocultar chat" hidden>💬</button>
     </header>
@@ -1351,6 +1355,13 @@ $('#ubSet').onclick = () => {
 };
 document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('#modal').hidden=true; $('#groupModal').hidden=true; } });
 window.addEventListener('beforeunload', () => { try{ for(const c in S.conns) sendTo(c, {t:'state', voice:null}); S.peer && S.peer.destroy(); }catch{} });
+
+// instalar como app de computador (Chrome/Edge)
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; toast('App instalado! Ele fica no menu Iniciar e na área de trabalho.'); });
+$('#installBtn').onclick = async () => { if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); installEvt = null; $('#installBtn').hidden = true; };
 
 // entra direto se já tiver nome salvo (precisa ficar no fim do script)
 if(store.get('name','')) enter(store.get('name'));
