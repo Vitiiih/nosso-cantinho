@@ -304,7 +304,6 @@ function enter(name, room){
   $('#login').hidden = true; $('#app').hidden = false;
   renderAll(); renderMsgs(true); connect();
 }
-if(store.get('name','') && store.get('room','').length >= 8) enter(store.get('name'), store.get('room'));
 
 /* ---------------- conexão (PeerJS) ---------------- */
 function setNet(t){ $('#net').textContent = t; }
@@ -772,6 +771,9 @@ $('#ubSet').onclick = () => {
 };
 document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('#modal').hidden) $('#modal').hidden=true; });
 window.addEventListener('beforeunload', () => { try{ send({t:'state', inVoice:false}); S.peer && S.peer.destroy(); }catch{} });
+
+// entra direto se já tiver nome e código salvos (precisa ficar no fim do script)
+if(store.get('name','') && store.get('room','').length >= 8) enter(store.get('name'), store.get('room'));
 </script>
 </body>
 </html>
