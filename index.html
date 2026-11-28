@@ -137,7 +137,18 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .cbtn.off::after{width:30px}
 
 /* modal + toasts */
-#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10}
+#modal,.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10}
+#friends{flex:1;overflow:auto;display:flex;justify-content:center;padding:40px 16px}
+.fbox{width:min(560px,100%)}
+.fbox h2{margin:0 0 6px;color:var(--head)}
+.fbox > p{color:var(--muted);margin:0 0 20px}
+.fcard{background:var(--side);border-radius:8px;padding:16px;margin-bottom:20px}
+.flabel{font-size:12px;font-weight:700;text-transform:uppercase;color:#b5bac1;margin-bottom:8px}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.frow code{font-size:22px;letter-spacing:1px;color:var(--head);background:var(--servers);padding:8px 12px;border-radius:6px;flex:1;min-width:200px}
+.frow input{flex:1;min-width:200px;background:var(--servers);border:0;border-radius:6px;padding:12px;outline:none}
+.fcard small{display:block;color:var(--muted);margin-top:8px;font-size:12px}
+#pendingTxt{color:var(--head);font-weight:600}
 .mbox{background:var(--main);border-radius:8px;padding:24px;width:min(460px,calc(100% - 32px))}
 .mbox h2{margin:0 0 4px;color:var(--head)}
 .mbox p{color:var(--muted);margin:0 0 16px;font-size:14px}
@@ -166,14 +177,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <p class="sub">Chat, chamada e transmissão de tela só pra vocês dois.</p>
     <label for="nameIn">Seu nome</label>
     <input id="nameIn" maxlength="32" required>
-    <div id="roomBox">
-    <label for="roomIn">Código secreto do casal</label>
-    <div class="row">
-      <input id="roomIn" minlength="8" required>
-      <button type="button" class="btn gray" id="genCode">Gerar</button>
-    </div>
-    <small>Vocês dois precisam usar exatamente o mesmo código. Quem não tiver o código não entra. Mínimo 8 caracteres.</small>
-    </div>
+    <small>Depois é só adicionar a outra pessoa como amiga, uma vez só.</small>
     <button class="btn full">Entrar</button>
   </form>
 </div>
@@ -224,6 +228,26 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
           <button class="cbtn red" id="cLeave" title="Desconectar"></button>
         </div>
       </section>
+      <section id="friends" hidden>
+        <div class="fbox">
+          <h2>Adicionar amigo(a)</h2>
+          <p>Você só faz isso uma vez. Depois, sempre que os dois abrirem o app, vocês já estão conectados.</p>
+          <div class="fcard">
+            <div class="flabel">Seu código de amigo</div>
+            <div class="frow"><code id="myCodeTxt"></code><button class="btn" id="copyInvite">Copiar link de convite</button></div>
+            <small>Mande o link pra ela: ao abrir, o seu código já vem preenchido.</small>
+          </div>
+          <div id="addBox">
+            <div class="flabel">Código de amigo dela</div>
+            <form id="addForm" class="frow"><input id="addIn" placeholder="ex: 1a2b-3c4d-5e6f" autocomplete="off"><button class="btn">Enviar pedido</button></form>
+          </div>
+          <div id="pendingBox" class="fcard" hidden>
+            <div id="pendingTxt"></div>
+            <small>Ela precisa estar com o app aberto pra receber e aceitar o pedido. Vou ficar tentando sozinho.</small>
+            <div style="margin-top:10px"><button class="btn gray" id="cancelReq">Cancelar pedido</button></div>
+          </div>
+        </div>
+      </section>
       <section id="chat">
         <div id="msgs"></div>
         <div id="typing"></div>
@@ -242,6 +266,16 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <div class="mfoot">
       <button class="btn gray" id="qCancel">Cancelar</button>
       <button class="btn" id="qGo">Ao vivo</button>
+    </div>
+  </div>
+</div>
+<div id="reqModal" class="overlay" hidden>
+  <div class="mbox">
+    <h2>Pedido de amizade ❤</h2>
+    <p id="reqText"></p>
+    <div class="mfoot">
+      <button class="btn gray" id="reqNo">Recusar</button>
+      <button class="btn green" id="reqYes">Aceitar</button>
     </div>
   </div>
 </div>
@@ -280,7 +314,9 @@ function toast(t){ const d=el('div','toast',t); $('#toasts').append(d); setTimeo
 
 const S = {
   uid: store.get('uid',null) || (()=>{ const u=rid(); store.set('uid',u); return u; })(),
-  name:'', room:'', key:'',
+  code: store.get('code',null) || (()=>{ const c=rid(6); store.set('code',c); return c; })(),
+  friend: store.get('friend',null),   // {code, name, ok}
+  name:'', key:'',
   peer:null, conn:null, myId:null, otherId:null, role:null, dialAt:0, lastSeen:0,
   view:'text', chatOpen:true,
   inVoice:false, micOn:store.get('micOn',true), deaf:false, quality:store.get('quality','1080p60'),
@@ -291,74 +327,111 @@ const S = {
 
 /* ---------------- login ---------------- */
 $('#nameIn').value = store.get('name','');
-$('#roomIn').value = store.get('room','');
-// link com o código embutido: .../#codigo  (o que vem depois do # nunca sai do navegador)
-{
-  const fromLink = decodeURIComponent(location.hash.slice(1)).trim();
-  if(fromLink.length >= 8){
-    store.set('room', fromLink); $('#roomIn').value = fromLink;
-    history.replaceState(null, '', location.pathname + location.search);
-  }
-  if(store.get('room','').length >= 8) $('#roomBox').hidden = true;
-}
-$('#genCode').onclick = () => { $('#roomIn').value = rid(4)+'-'+rid(4)+'-'+rid(4); $('#roomIn').select(); };
+// link de convite: .../#add=CODIGO já preenche o código do amigo
+S.inviteCode = (/^#add=([0-9a-f-]+)$/i.exec(location.hash) || [])[1] || '';
+if(S.inviteCode) history.replaceState(null, '', location.pathname + location.search);
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
-  const name = $('#nameIn').value.trim(), room = $('#roomIn').value.trim();
-  if(!name || room.length < 8) return toast('Preencha o nome e um código com pelo menos 8 caracteres.');
-  store.set('name',name); store.set('room',room);
-  enter(name, room);
+  const name = $('#nameIn').value.trim();
+  if(!name) return toast('Coloque seu nome.');
+  store.set('name',name);
+  enter(name);
 };
-function enter(name, room){
-  S.name=name; S.room=room; S.key=hash(room,1)+hash(room,7);
-  S.msgs = store.get('msgs_'+S.key, []);
+function enter(name){
+  S.name = name;
   $('#login').hidden = true; $('#app').hidden = false;
-  renderAll(); renderMsgs(true); connect();
+  setFriend(S.friend, true);
+  connect();
+}
+
+/* ---------------- amigos ---------------- */
+const fmtCode = c => (c||'').match(/.{1,4}/g)?.join('-') || '';
+const normCode = s => String(s||'').toLowerCase().replace(/[^0-9a-f]/g,'');
+const pid = c => 'nc-u-'+c;
+const inviteLink = () => location.origin + location.pathname + '#add=' + fmtCode(S.code);
+function setFriend(f, quiet){
+  S.friend = f || null; store.set('friend', S.friend);
+  S.otherId = f ? pid(f.code) : null;
+  S.key = f ? hash([S.code,f.code].sort().join(':'),1) : '';
+  S.msgs = f ? store.get('msgs_'+S.key, []) : [];
+  if(f && f.name) S.partner.name = f.name;
+  if(!quiet && !f && S.conn){ const c=S.conn; S.conn=null; try{c.close();}catch{} partnerGone(); }
+  renderAll(); renderMsgs(true);
+}
+function shouldDial(){ return S.friend && (!S.friend.ok || S.code < S.friend.code); }
+$('#copyInvite').onclick = async () => {
+  try{ await navigator.clipboard.writeText(inviteLink()); toast('Link de convite copiado! Manda pra ela.'); }
+  catch{ prompt('Copie o link e mande pra ela:', inviteLink()); }
+};
+$('#addForm').onsubmit = e => {
+  e.preventDefault();
+  const c = normCode($('#addIn').value);
+  if(c.length !== 12) return toast('O código de amigo tem 12 letras/números (ex: 1a2b-3c4d-5e6f).');
+  if(c === S.code) return toast('Esse é o seu próprio código 😅');
+  setFriend({code:c, name:'', ok:false});
+  $('#addIn').value=''; dial();
+};
+$('#cancelReq').onclick = () => setFriend(null);
+function askRequest(c, name){
+  $('#reqText').textContent = name + ' quer ser seu amigo(a) no Nosso Cantinho.';
+  $('#reqModal').hidden = false;
+  $('#reqNo').onclick = () => { $('#reqModal').hidden = true; try{ c.send({t:'rejected'}); }catch{} setTimeout(()=>{ try{c.close();}catch{} }, 500); };
+  $('#reqYes').onclick = () => {
+    $('#reqModal').hidden = true;
+    setFriend({code:normCode(c.peer.slice(5)), name, ok:true});
+    adopt(c);
+    onData(c._hello);
+    toast('Agora vocês são amigos ❤');
+  };
+}
+function onIncoming(c){
+  if(S.friend && c.peer === S.otherId){ adopt(c); return; }
+  if(S.friend && S.friend.ok){   // já tem amigo(a): recusa estranhos
+    c.on('open', () => { try{ c.send({t:'busy'}); }catch{} setTimeout(()=>{ try{c.close();}catch{} }, 500); });
+    return;
+  }
+  c.on('data', d => {
+    if(d && d.t==='hello' && !c._hello){ c._hello = d; askRequest(c, String(d.name||'Alguém').slice(0,32)); }
+  });
 }
 
 /* ---------------- conexão (PeerJS) ---------------- */
 function setNet(t){ $('#net').textContent = t; }
-function connect(){ const A='nc-'+S.key+'-a', B='nc-'+S.key+'-b'; claim(A,B,'a'); }
-function claim(mine, other, role){
+function connect(){
   setNet('Conectando…');
-  const p = new Peer(mine, {debug:1});
+  const p = new Peer(pid(S.code), {debug:1});
   let opened = false;
   p.on('open', () => {
     setNet('');
     if(opened) return;              // reconexão ao servidor
-    opened = true;
-    S.peer=p; S.myId=mine; S.otherId=other; S.role=role;
-    p.on('connection', c => { if(c.peer !== S.otherId){ c.close(); return; } adopt(c); });
+    opened = true; S.peer = p;
+    p.on('connection', onIncoming);
     p.on('call', onCall);
     p.on('disconnected', () => { setNet('Reconectando…'); setTimeout(()=>{ if(!p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
-    if(role==='b') dial();
+    if(shouldDial()) dial();
     renderAll();
   });
   p.on('error', e => {
     if(!opened){
       p.destroy();
-      if(e.type==='unavailable-id'){
-        if(role==='a') return claim(other, mine, 'b');
-        setNet('Esse código já está aberto em dois lugares. Tentando de novo…');
-        return setTimeout(()=>claim(other, mine, 'a'), 5000);
-      }
-      setNet('Sem internet/servidor ('+e.type+'). Tentando de novo…');
+      if(e.type==='unavailable-id') setNet('O app já está aberto em outra aba ou janela. Feche a outra; tentando de novo…');
+      else setNet('Sem internet/servidor ('+e.type+'). Tentando de novo…');
       return setTimeout(connect, 5000);
     }
-    if(e.type==='peer-unavailable') return;   // parceiro offline: o loop tenta de novo
+    if(e.type==='peer-unavailable') return;   // amigo offline: o loop tenta de novo
     if(['network','server-error','socket-error','socket-closed'].includes(e.type)) setNet('Conexão instável…');
     console.warn('peer error', e.type, e);
   });
 }
 function dial(){
-  if(!S.peer || S.peer.destroyed || S.peer.disconnected) return;
+  if(!S.peer || S.peer.destroyed || S.peer.disconnected || !S.otherId) return;
   S.dialAt = Date.now();
   if(S.conn && !S.conn.open){ try{ S.conn.close(); }catch{} S.conn=null; }
   adopt(S.peer.connect(S.otherId, {reliable:true}));
 }
 setInterval(() => {
   const open = S.conn && S.conn.open;
-  if(S.role==='b' && !open && Date.now()-S.dialAt > 8000) dial();
+  if(shouldDial() && !open && Date.now()-S.dialAt > 8000) dial();
   if(open){
     send({t:'ping'});
     if(Date.now()-S.lastSeen > 70000){ const c=S.conn; S.conn=null; try{c.close();}catch{} partnerGone(); }
@@ -368,12 +441,13 @@ setInterval(() => {
 function adopt(c){
   if(S.conn && S.conn !== c){ const old=S.conn; S.conn=null; try{ old.close(); }catch{} }
   S.conn = c;
-  c.on('open', () => {
+  const opened = () => {
     if(S.conn!==c) return;
     S.lastSeen = Date.now();
     send({t:'hello', uid:S.uid, name:S.name, ...myState()});
-    send({t:'sync', msgs:S.msgs.slice(-300)});
-  });
+    if(S.friend && S.friend.ok) send({t:'sync', msgs:S.msgs.slice(-300)});
+  };
+  if(c.open) opened(); else c.on('open', opened);
   c.on('data', d => { if(S.conn!==c) return; S.lastSeen=Date.now(); onData(d); });
   c.on('close', () => { if(S.conn===c){ S.conn=null; partnerGone(); } });
   c.on('error', () => {});
@@ -393,9 +467,16 @@ function onData(d){
   switch(d.t){
     case 'hello':
       S.partner.uid = String(d.uid||''); S.partner.name = String(d.name||'Amor').slice(0,32);
+      if(S.friend && (!S.friend.ok || S.friend.name !== S.partner.name)){
+        const wasPending = !S.friend.ok;
+        setFriend({code:S.friend.code, name:S.partner.name, ok:true}, true);
+        if(wasPending){ toast(S.partner.name+' aceitou! Agora vocês são amigos ❤'); send({t:'sync', msgs:S.msgs.slice(-300)}); }
+      }
       if(!S.partner.online) toast(S.partner.name+' está online ❤');
       S.partner.online = true; applyPartnerState(d); renderAll(); sync(); break;
     case 'state': applyPartnerState(d); renderAll(); sync(); break;
+    case 'rejected': toast('O pedido de amizade foi recusado.'); setFriend(null); break;
+    case 'busy': toast('Essa pessoa já tem um amigo(a) no app dela.'); setFriend(null); break;
     case 'msg': addMsgs([d.m], true); hideTyping(); break;
     case 'sync': addMsgs(d.msgs, false); break;
     case 'typing': showTyping(); break;
@@ -474,7 +555,7 @@ function tune(call, k){
 }
 
 async function joinVoice(){
-  if(S.inVoice) return;
+  if(S.inVoice || !S.friend || !S.friend.ok) return;
   ensureAudio();
   try{
     S.local.mic = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
@@ -740,7 +821,7 @@ function renderAll(){
   $('#vstat').textContent = S.partner.online && S.partner.inVoice ? 'Voz conectada' : 'Voz conectada · esperando…';
 
   const p = S.partner;
-  $('#pstatus').textContent = p.online ? '● '+p.name+' está online' : (p.name ? '○ '+p.name+' está offline' : '○ esperando a outra pessoa entrar com o mesmo código');
+  $('#pstatus').textContent = p.online ? '● '+p.name+' está online' : '○ '+(p.name||'Seu amor')+' está offline';
   $('#pstatus').style.color = p.online ? 'var(--green)' : '';
 
   // membros da sala de voz
@@ -756,12 +837,22 @@ function renderAll(){
   if(S.inVoice) addMember(S.name, S.uid, 'me', {...myState()}, true);
   if(p.online && p.inVoice) addMember(p.name, p.uid, 'partner', p, false);
 
+  const noFriend = !S.friend || !S.friend.ok;
+  if(noFriend){ S.view = 'friends'; if(S.inVoice) leaveVoice(); }
+  else if(S.view === 'friends') S.view = 'text';
+  $('#friends').hidden = !noFriend;
+  $('#myCodeTxt').textContent = fmtCode(S.code);
+  $('#addBox').hidden = !!S.friend;
+  $('#pendingBox').hidden = !S.friend || S.friend.ok;
+  if(S.friend && !S.friend.ok) $('#pendingTxt').textContent = 'Pedido enviado para '+fmtCode(S.friend.code)+' — esperando aceitar…';
+  if(S.inviteCode && !S.friend){ $('#addIn').value = S.inviteCode; S.inviteCode=''; }
+  if(noFriend) $('#pstatus').textContent = '';
   $('#chText').classList.toggle('active', S.view==='text');
   $('#chVoice').classList.toggle('active', S.view==='voice');
-  $('#title').textContent = S.view==='text' ? '# conversa' : '🔊 sala';
+  $('#title').textContent = S.view==='text' ? '# conversa' : S.view==='voice' ? '🔊 sala' : '👋 Amigos';
   $('#stage').hidden = S.view!=='voice';
   $('#content').classList.toggle('voice', S.view==='voice');
-  $('#chat').hidden = S.view==='voice' && !S.chatOpen;
+  $('#chat').hidden = S.view==='friends' || (S.view==='voice' && !S.chatOpen);
   $('#toggleChat').hidden = S.view!=='voice';
   if(chatVisible()){ S.unread=0; }
   renderBadge(); renderStage();
@@ -776,15 +867,17 @@ $('#cCam').onclick = $('#vbCam').onclick = toggleCam;
 $('#cScreen').onclick = $('#vbScreen').onclick = openScreenModal;
 $('#cLeave').onclick = $('#vbLeave').onclick = () => { leaveVoice(); S.view='text'; renderAll(); renderMsgs(true); };
 $('#ubSet').onclick = () => {
-  const c = prompt('Configurações:\n1 = Trocar nome ou código (sair)\n2 = Apagar histórico do chat neste PC\n\nDigite o número:');
-  if(c==='1'){ leaveVoice(); try{ S.peer && S.peer.destroy(); }catch{} store.set('room',''); location.reload(); }
+  const c = prompt('Configurações:\n1 = Trocar meu nome\n2 = Apagar histórico do chat neste PC\n3 = Remover amigo(a)\n4 = Copiar meu link de convite\n\nDigite o número:');
+  if(c==='1'){ const n = (prompt('Novo nome:', S.name)||'').trim().slice(0,32); if(n){ S.name=n; store.set('name',n); send({t:'hello', uid:S.uid, name:S.name, ...myState()}); renderAll(); } }
+  if(c==='3' && S.friend && confirm('Remover '+(S.friend.name||'amigo(a)')+'? Vocês vão precisar se adicionar de novo.')){ leaveVoice(); setFriend(null); }
+  if(c==='4') $('#copyInvite').click();
   if(c==='2' && confirm('Apagar todas as mensagens salvas neste PC? (o PC da outra pessoa continua com elas)')){ S.msgs=[]; saveMsgs(); renderMsgs(true); }
 };
 document.addEventListener('keydown', e => { if(e.key==='Escape' && !$('#modal').hidden) $('#modal').hidden=true; });
 window.addEventListener('beforeunload', () => { try{ send({t:'state', inVoice:false}); S.peer && S.peer.destroy(); }catch{} });
 
-// entra direto se já tiver nome e código salvos (precisa ficar no fim do script)
-if(store.get('name','') && store.get('room','').length >= 8) enter(store.get('name'), store.get('room'));
+// entra direto se já tiver nome salvo (precisa ficar no fim do script)
+if(store.get('name','')) enter(store.get('name'));
 </script>
 </body>
 </html>
