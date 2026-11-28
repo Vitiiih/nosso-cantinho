@@ -199,8 +199,10 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <h1>Nosso Cantinho ❤</h1>
     <p class="sub">Chat, chamadas e transmissão de tela com seus amigos.</p>
     <label for="nameIn">Seu nome</label>
-    <input id="nameIn" maxlength="32" required>
-    <small>Depois é só adicionar seus amigos, uma vez só.</small>
+    <input id="nameIn" maxlength="32" required placeholder="como seus amigos te veem, ex: Vitor">
+    <label for="userIn">Nome de usuário</label>
+    <input id="userIn" maxlength="20" required placeholder="único, ex: vitor_gamer" autocomplete="off">
+    <small>Seus amigos te adicionam por esse nome de usuário. Só letras minúsculas, números e _ (3 a 20).</small>
     <button class="btn">Entrar</button>
   </form>
 </div>
@@ -242,13 +244,14 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
           <h2>Amigos</h2>
           <p>Adicione cada amigo uma vez só. Depois, sempre que os dois abrirem o app, vocês já estão conectados.</p>
           <div class="fcard">
-            <div class="flabel">Seu código de amigo</div>
-            <div class="frow"><code id="myCodeTxt"></code><button class="btn" id="copyInvite">Copiar link de convite</button></div>
-            <small>Mande o link pro seu amigo: ao abrir, o seu código já vem preenchido.</small>
+            <div class="flabel">Seu nome de usuário</div>
+            <div class="frow"><code id="myUserTxt"></code><button class="btn gray" id="copyInvite">Copiar link de convite</button></div>
+            <small id="myUserHint">Seus amigos te acham por esse nome. Ou mande o link de convite: ao abrir, você já vem preenchido.</small>
           </div>
           <div class="fcard">
             <div class="flabel">Adicionar amigo</div>
-            <form id="addForm" class="frow"><input id="addIn" placeholder="código dele(a), ex: 1a2b-3c4d-5e6f" autocomplete="off"><button class="btn">Enviar pedido</button></form>
+            <form id="addForm" class="frow"><input id="addIn" placeholder="nome de usuário, ex: bia_123" autocomplete="off"><button class="btn" id="addBtn">Enviar pedido</button></form>
+            <small>A pessoa precisa estar com o app aberto pra ser encontrada.</small>
           </div>
           <div id="reqWrap"><h3>Pedidos recebidos</h3><div class="list" id="reqList"></div></div>
           <div id="pendWrap"><h3>Pedidos enviados</h3><div class="list" id="pendList"></div>
@@ -308,6 +311,17 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     </div>
   </div>
 </div>
+<div id="userModal" class="overlay" hidden>
+  <form class="mbox" id="userForm">
+    <h2>Escolha seu nome de usuário</h2>
+    <p>É por ele que seus amigos vão te adicionar. Só letras minúsculas, números e _ (3 a 20).</p>
+    <input type="text" id="userIn2" maxlength="20" placeholder="ex: vitor_gamer" autocomplete="off">
+    <div class="mfoot">
+      <button type="button" class="btn gray" id="userCancel">Agora não</button>
+      <button class="btn">Salvar</button>
+    </div>
+  </form>
+</div>
 <div id="toasts"></div>
 
 <script>
@@ -348,6 +362,7 @@ const S = {
   friends: store.get('friends',{}),   // code -> {code,name,ok}
   groups: store.get('groups',{}),     // id -> {id,name,owner,members,names,v}
   names: store.get('names',{}),       // code -> último nome visto
+  unames: store.get('unames',{}),     // code -> nome de usuário
   requests:{},                        // code -> {name, conn}
   peer:null, conns:{}, dialAt:{}, lastSeen:{},
   ps:{},                              // presença: code -> {online,name,uid,voice,micOn,deaf,cam,screen}
@@ -386,7 +401,8 @@ function ps(c){ return S.ps[c] || (S.ps[c] = {online:false,name:'',uid:'',voice:
 function online(c){ return !!(S.ps[c] && S.ps[c].online); }
 function saveFriends(){ store.set('friends', S.friends); }
 function saveGroups(){ store.set('groups', S.groups); }
-function saveNames(){ store.set('names', S.names); }
+function saveNames(){ store.set('names', S.names); store.set('unames', S.unames); }
+function handle(c){ return S.unames[c] ? '@'+S.unames[c] : ''; }
 
 // migração da versão de 1 amigo só
 (function(){
@@ -403,17 +419,85 @@ function saveNames(){ store.set('names', S.names); }
 $('#nameIn').value = store.get('name','');
 S.inviteCode = normCode((/^#add=([0-9a-f-]+)$/i.exec(location.hash) || [])[1] || '');
 if(S.inviteCode) history.replaceState(null, '', location.pathname + location.search);
-$('#loginForm').onsubmit = e => {
+$('#userIn').value = store.get('username','');
+$('#loginForm').onsubmit = async e => {
   e.preventDefault();
   const name = $('#nameIn').value.trim().slice(0,32);
   if(!name) return toast('Coloque seu nome.');
+  const u = normUser($('#userIn').value);
+  if(!validUser(u)) return toast('Nome de usuário inválido: use 3 a 20 letras minúsculas, números e _ (sem _ no começo/fim).');
+  const btn = e.submitter; if(btn) btn.disabled = true;
+  const ok = await setUsername(u);
+  if(btn) btn.disabled = false;
+  if(!ok) return;
   store.set('name',name); enter(name);
 };
+
+/* ---------------- nome de usuário ---------------- */
+// Cada um "segura" o endereço nc-n-<usuario> enquanto o app está aberto; quem conecta nele recebe o código interno.
+S.username = store.get('username','');
+S.alias = null; S.aliasState = '';
+function normUser(s){ return String(s||'').trim().toLowerCase().replace(/^@/,''); }
+function validUser(u){ return u.length>=3 && u.length<=20 && /^[a-z0-9]+(_[a-z0-9]+)*$/.test(u); }
+function openAlias(u){
+  return new Promise(res => {
+    const a = new Peer('nc-n-'+u, {debug:0}); let done = false;
+    a.on('open', () => { if(done) return; done = true; res(a); });
+    a.on('error', e => { if(done) return; done = true; a.destroy(); res(e.type==='unavailable-id' ? 'taken' : 'error'); });
+    setTimeout(() => { if(!done){ done = true; a.destroy(); res('error'); } }, 15000);
+  });
+}
+function bindAlias(a){
+  if(S.alias && S.alias!==a){ try{ S.alias.destroy(); }catch{} }
+  S.alias = a; S.aliasState = 'ok';
+  a.on('connection', c => {
+    c.on('open', () => { try{ c.send({t:'whois', code:S.code, name:S.name, username:S.username}); }catch{} setTimeout(()=>{ try{c.close();}catch{} }, 4000); });
+  });
+  a.on('disconnected', () => setTimeout(() => { if(!a.destroyed && a.disconnected) a.reconnect(); }, 3000));
+  a.on('error', () => {});
+}
+async function setUsername(u){
+  if(u === S.username && S.alias && !S.alias.destroyed){ return true; }
+  const r = await openAlias(u);
+  if(r==='taken'){ toast('@'+u+' já está sendo usado por alguém online. Escolha outro.'); return false; }
+  if(r==='error'){ toast('Sem conexão com o servidor agora. Tente de novo em instantes.'); return false; }
+  bindAlias(r); S.username = u; store.set('username', u);
+  for(const c in S.conns) sendTo(c, {t:'hello', uid:S.uid, name:S.name, username:S.username, ...myState(c)});
+  renderAll(); return true;
+}
+async function keepAlias(){
+  if(!S.username || (S.alias && !S.alias.destroyed)) return;
+  const r = await openAlias(S.username);
+  if(r==='taken'){ S.aliasState = 'taken'; renderAll(); setTimeout(keepAlias, 30000); }
+  else if(r==='error'){ setTimeout(keepAlias, 10000); }
+  else { bindAlias(r); renderAll(); }
+}
+function lookupUser(u){
+  return new Promise((res, rej) => {
+    if(!peerReady()) return rej('offline');
+    const id = 'nc-n-'+u; let done = false;
+    const c = S.peer.connect(id, {reliable:true});
+    const onErr = e => { if(e.type==='peer-unavailable' && String(e.message||'').includes(id)) fin(null, 'notfound'); };
+    const fin = (v, err) => { if(done) return; done = true; clearTimeout(t); S.peer.off('error', onErr); try{ c.close(); }catch{} err ? rej(err) : res(v); };
+    const t = setTimeout(() => fin(null, 'notfound'), 12000);
+    S.peer.on('error', onErr);
+    c.on('data', d => { if(d && d.t==='whois' && isCode(d.code)) fin({code:d.code, name:String(d.name||'').slice(0,32)}); });
+  });
+}
+$('#userForm').onsubmit = async e => {
+  e.preventDefault();
+  const u = normUser($('#userIn2').value);
+  if(!validUser(u)) return toast('Use 3 a 20 letras minúsculas, números e _ (sem _ no começo/fim).');
+  if(await setUsername(u)){ $('#userModal').hidden = true; toast('Seu nome de usuário agora é @'+u); }
+};
+$('#userCancel').onclick = () => $('#userModal').hidden = true;
+function askUsername(){ $('#userIn2').value = S.username || normUser(S.name).replace(/[^a-z0-9_]/g,''); $('#userModal').hidden = false; $('#userIn2').focus(); }
 function enter(name){
   S.name = name;
   $('#login').hidden = true; $('#app').hidden = false;
   if(S.inviteCode && !S.friends[S.inviteCode] && S.inviteCode!==S.code){ $('#addIn').value = fmtCode(S.inviteCode); }
   goHome(); connect();
+  if(S.username) keepAlias(); else askUsername();
 }
 
 /* ---------------- navegação ---------------- */
@@ -516,7 +600,7 @@ function adopt(c, conn){
   const opened = () => {
     if(S.conns[c]!==conn) return;
     S.lastSeen[c] = Date.now();
-    sendTo(c, {t:'hello', uid:S.uid, name:S.name, ...myState(c)});
+    sendTo(c, {t:'hello', uid:S.uid, name:S.name, username:S.username, ...myState(c)});
     if(S.friends[c] && !S.friends[c].ok) sendTo(c, {t:'freq', name:S.name});
     sendGroupsTo(c); syncChannelsTo(c);
   };
@@ -542,7 +626,9 @@ function onData(c, d){
     case 'hello': {
       const p = ps(c), was = p.online;
       p.uid = String(d.uid||'').slice(0,40); p.name = String(d.name||'').slice(0,32) || fmtCode(c); p.online = true;
-      S.names[c] = p.name; saveNames();
+      S.names[c] = p.name;
+      if(validUser(normUser(d.username))) S.unames[c] = normUser(d.username);
+      saveNames();
       if(S.friends[c] && S.friends[c].name !== p.name){ S.friends[c].name = p.name; saveFriends(); }
       if(!was && isFriend(c)) toast(p.name+' está online');
       applyState(c, d); renderAll(); syncMedia(); break;
@@ -700,7 +786,18 @@ function addFriend(c){
   if(isOpen(c)) sendTo(c, {t:'freq', name:S.name}); else dial(c);
   toast('Pedido enviado!'); renderAll();
 }
-$('#addForm').onsubmit = e => { e.preventDefault(); addFriend(normCode($('#addIn').value)); $('#addIn').value=''; };
+$('#addForm').onsubmit = async e => {
+  e.preventDefault();
+  const raw = $('#addIn').value.trim(); if(!raw) return;
+  if(/^[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}$/i.test(raw)){ addFriend(normCode(raw)); $('#addIn').value=''; return; }  // código (link de convite)
+  const u = normUser(raw);
+  if(!validUser(u)) return toast('Nome de usuário inválido.');
+  if(u === S.username) return toast('Esse é você 😅');
+  const btn = $('#addBtn'); btn.disabled = true; btn.textContent = 'Procurando…';
+  try{ const r = await lookupUser(u); S.names[r.code] = S.names[r.code] || r.name; S.unames[r.code] = u; saveNames(); addFriend(r.code); $('#addIn').value=''; }
+  catch(err){ toast(err==='offline' ? 'Você está sem conexão agora.' : 'Não achei @'+u+'. Confere o nome — e a pessoa precisa estar com o app aberto.'); }
+  finally{ btn.disabled = false; btn.textContent = 'Enviar pedido'; }
+};
 function acceptReq(c){
   const r = S.requests[c]; if(!r) return;
   delete S.requests[c];
@@ -727,7 +824,8 @@ function removeFriend(c){
   renderAll();
 }
 function renderFriends(){
-  $('#myCodeTxt').textContent = fmtCode(S.code);
+  $('#myUserTxt').textContent = S.username ? '@'+S.username : '(sem nome de usuário)';
+  $('#myUserHint').textContent = S.aliasState==='taken' ? '⚠ Alguém online está usando @'+S.username+' agora, então ninguém te acha por ele. Troque no ⚙ ou mande o link de convite.' : 'Seus amigos te acham por esse nome. Ou mande o link de convite: ao abrir, você já vem preenchido.';
   const reqs = Object.entries(S.requests);
   $('#reqWrap').hidden = !reqs.length;
   const rl = $('#reqList'); rl.innerHTML = '';
@@ -750,7 +848,7 @@ function renderFriends(){
   if(!fr.length) fl.append(el('div','empty','Nenhum amigo ainda. Mande seu link de convite ou cole o código de alguém acima.'));
   for(const f of fr){
     const it = el('div','fitem'); const a = avatar(nameOf(f.code), f.code); const d = el('span','dot'+(online(f.code)?' on':'')); a.append(d);
-    const nm = el('div','nm'); nm.append(el('b',null,nameOf(f.code)), el('span',null, online(f.code)?'Online':'Offline'));
+    const nm = el('div','nm'); nm.append(el('b',null,nameOf(f.code)), el('span',null, (handle(f.code) ? handle(f.code)+' · ' : '')+(online(f.code)?'Online':'Offline')));
     const msg = el('button','btn sm','Mensagem'); msg.onclick = () => openDM(f.code);
     const rm = el('button','btn gray sm','Remover'); rm.onclick = () => { if(confirm('Remover '+nameOf(f.code)+' dos amigos?')) removeFriend(f.code); };
     it.append(a, nm, rm, msg); fl.append(it);
@@ -1245,8 +1343,9 @@ $('#cCam').onclick = $('#vbCam').onclick = toggleCam;
 $('#cScreen').onclick = $('#vbScreen').onclick = openScreenModal;
 $('#cLeave').onclick = $('#vbLeave').onclick = () => leaveVoice();
 $('#ubSet').onclick = () => {
-  const c = prompt('Configurações:\n1 = Trocar meu nome\n2 = Copiar meu link de convite\n3 = Apagar histórico desta conversa neste PC\n\nDigite o número:');
-  if(c==='1'){ const n=(prompt('Novo nome:', S.name)||'').trim().slice(0,32); if(n){ S.name=n; store.set('name',n); for(const x in S.conns) sendTo(x, {t:'hello', uid:S.uid, name:S.name, ...myState(x)}); renderAll(); } }
+  const c = prompt('Configurações:\n1 = Trocar meu nome de exibição\n2 = Copiar meu link de convite\n3 = Apagar histórico desta conversa neste PC\n4 = Trocar meu nome de usuário (@'+S.username+')\n\nDigite o número:');
+  if(c==='1'){ const n=(prompt('Novo nome:', S.name)||'').trim().slice(0,32); if(n){ S.name=n; store.set('name',n); for(const x in S.conns) sendTo(x, {t:'hello', uid:S.uid, name:S.name, username:S.username, ...myState(x)}); renderAll(); } }
+  if(c==='4') askUsername();
   if(c==='2') $('#copyInvite').click();
   if(c==='3'){ if(!S.cid) return toast('Abra uma conversa primeiro.'); if(confirm('Apagar as mensagens desta conversa salvas neste PC? (os outros continuam com elas)')){ S.msgs[S.cid]=[]; saveMsgs(S.cid); renderMsgs(true); } }
 };
