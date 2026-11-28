@@ -166,12 +166,14 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <p class="sub">Chat, chamada e transmissão de tela só pra vocês dois.</p>
     <label for="nameIn">Seu nome</label>
     <input id="nameIn" maxlength="32" required>
+    <div id="roomBox">
     <label for="roomIn">Código secreto do casal</label>
     <div class="row">
       <input id="roomIn" minlength="8" required>
       <button type="button" class="btn gray" id="genCode">Gerar</button>
     </div>
     <small>Vocês dois precisam usar exatamente o mesmo código. Quem não tiver o código não entra. Mínimo 8 caracteres.</small>
+    </div>
     <button class="btn full">Entrar</button>
   </form>
 </div>
@@ -290,6 +292,15 @@ const S = {
 /* ---------------- login ---------------- */
 $('#nameIn').value = store.get('name','');
 $('#roomIn').value = store.get('room','');
+// link com o código embutido: .../#codigo  (o que vem depois do # nunca sai do navegador)
+{
+  const fromLink = decodeURIComponent(location.hash.slice(1)).trim();
+  if(fromLink.length >= 8){
+    store.set('room', fromLink); $('#roomIn').value = fromLink;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if(store.get('room','').length >= 8) $('#roomBox').hidden = true;
+}
 $('#genCode').onclick = () => { $('#roomIn').value = rid(4)+'-'+rid(4)+'-'+rid(4); $('#roomIn').select(); };
 $('#loginForm').onsubmit = e => {
   e.preventDefault();
