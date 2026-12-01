@@ -189,6 +189,50 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 #toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:20}
 .toast{background:#111214;color:#fff;padding:10px 14px;border-radius:6px;box-shadow:0 4px 14px #0008;font-size:14px}
 
+/* ---------- visual estilo Discord atual: moldura arredondada, bordas finas ---------- */
+:root{--line:#ffffff0f;--line2:#ffffff1a;--r:8px}
+body{background:var(--servers)}
+#app{background:var(--servers)}
+.servers{padding-top:8px}
+.frame{flex:1;display:flex;min-width:0;margin-top:8px;border-top-left-radius:14px;border:1px solid var(--line);border-right:0;border-bottom:0;overflow:hidden;background:var(--main)}
+.sidebar{position:relative;border-right:1px solid var(--line)}
+.srv-name{box-shadow:none;border-bottom:1px solid var(--line)}
+.topbar{box-shadow:none;border-bottom:1px solid var(--line)}
+.ch{border-radius:6px;margin:1px 0}
+.mem{border-radius:6px}
+.dock{margin:0 8px 8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #0000004d}
+.dock .voicebar{background:transparent;border-bottom:1px solid var(--line)}
+.dock .userbar{background:transparent}
+.userbar .who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .dot{border-color:var(--panel)}
+.voicebar .vbtns button{border-radius:var(--r);background:#ffffff0a}
+.voicebar .vbtns button:hover{background:#ffffff17}
+.ibtn{border-radius:6px}
+.srv.home{background:var(--main)}
+.srv.home:hover,.srv.home.active{background:#3b2a45}
+.srv .heart{display:grid;place-items:center;width:44px;height:44px;transition:transform .15s}
+.srv .heart svg{width:44px;height:44px}
+.srv.home:hover .heart{transform:scale(1.06)}
+.btn{border-radius:var(--r)}
+#msgIn{border:1px solid var(--line);border-radius:10px}
+#msgIn:focus{border-color:#ffffff26}
+.msg{border-radius:0}
+.fcard,.list{border:1px solid var(--line);border-radius:12px}
+.frow code,.frow input{border:1px solid var(--line);border-radius:var(--r)}
+.mbox{border-radius:14px;border:1px solid var(--line2);box-shadow:0 16px 48px #00000080}
+.mbox input[type=text]{border:1px solid var(--line);border-radius:var(--r)}
+.opt{border-radius:10px}
+.checks label{border-radius:var(--r);border:1px solid var(--line)}
+.toast{border:1px solid var(--line2);border-radius:10px}
+#stage{background:#111214}
+.tile{border-radius:12px;border:1px solid var(--line)}
+.tlabel,.tvol{border-radius:6px}
+.cbtn{border:1px solid var(--line)}
+.content.voice #chat{border-left:1px solid var(--line)}
+#login form{border-radius:14px;border:1px solid var(--line2)}
+#login input{border:1px solid var(--line);border-radius:var(--r)}
+.rbadge{border-color:var(--servers)}
+
 @media (max-width:760px){
   .sidebar{width:200px}
   .content.voice #chat{display:none}
@@ -212,13 +256,16 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 
 <div id="app" hidden>
   <nav class="servers" id="rail"></nav>
+  <div class="frame">
   <aside class="sidebar">
     <header class="srv-name"><span id="spaceName"></span><button class="ibtn" id="spaceMenu" title="Opções do grupo" hidden>⋯</button></header>
     <div class="channels" id="nav"></div>
+    <div class="dock">
     <div class="voicebar" id="voicebar" hidden>
       <div class="vstat" id="vstat" title="Abrir chamada">Voz conectada</div>
       <div class="vsub" id="vsub"></div>
       <div class="vbtns">
+        <button id="vbNs" title="Supressão de ruído"></button>
         <button id="vbCam" title="Câmera"></button>
         <button id="vbScreen" title="Transmitir tela"></button>
         <button id="vbLeave" title="Desconectar" style="color:var(--red)"></button>
@@ -230,6 +277,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       <button class="ibtn" id="ubMic" title="Microfone"></button>
       <button class="ibtn" id="ubDeaf" title="Ensurdecer"></button>
       <button class="ibtn" id="ubSet" title="Configurações">⚙</button>
+    </div>
     </div>
   </aside>
   <main>
@@ -272,6 +320,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
         <div id="tiles"></div>
         <div class="controls">
           <button class="cbtn" id="cMic" title="Microfone"></button>
+          <button class="cbtn" id="cNs" title="Supressão de ruído"></button>
           <button class="cbtn" id="cCam" title="Câmera"></button>
           <button class="cbtn" id="cScreen" title="Transmitir tela"></button>
           <button class="cbtn red" id="cLeave" title="Desconectar"></button>
@@ -284,6 +333,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       </section>
     </div>
   </main>
+  </div>
 </div>
 
 <div id="modal" hidden>
@@ -350,9 +400,13 @@ const ICON = {
   deaf:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>',
   cam:'<svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
   screen:'<svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z"/></svg>',
+  ns:'<svg viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-3h2v10H7zm4-4h2v18h-2zm4 4h2v10h-2zm4 3h2v4h-2z"/></svg>',
   leave:'<svg viewBox="0 0 24 24"><path d="M12 9c-3.3 0-6.4.9-9 2.6v3.6c0 .5.4.9.9.9l3-.4c.5-.1.8-.5.8-1v-2.1A13 13 0 0 1 12 12c1.5 0 3 .2 4.3.6v2.1c0 .5.3.9.8 1l3 .4c.5 0 .9-.4.9-.9v-3.6C18.4 9.9 15.3 9 12 9z"/></svg>',
 };
 
+const HEART_SVG = '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">'
+  + '<path d="M24 43C10.5 33.2 2.5 26 2.5 16.8 2.5 10.1 7.6 5 14 5c4.2 0 7.7 2.2 10 5.6C26.3 7.2 29.8 5 34 5c6.4 0 11.5 5.1 11.5 11.8C45.5 26 37.5 33.2 24 43z" fill="#eb459e"/>'
+  + '<text x="24" y="23.5" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="8.4" font-weight="700" fill="#fff" letter-spacing=".1">Giovanna</text></svg>';
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('nc_'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
   set(k,v){ try{ localStorage.setItem('nc_'+k, JSON.stringify(v)); }catch{} },
@@ -949,15 +1003,16 @@ async function joinVoice(cid){
   stopRing(); ensureAudio();
   S.voice = cid; openVoiceView();
   if(!S.local.mic){
-    try{ S.local.mic = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+    try{ S.local.mic = await getMic(); }
     catch(e){ S.local.mic = null; toast('Sem microfone ('+e.name+'). Você entra só ouvindo.'); }
   }
-  if(S.voice !== cid){ stopStream(S.local.mic); S.local.mic=null; return; }
+  if(S.voice !== cid){ stopMic(); return; }
   applyMic(); beep('join'); broadcastState(); renderAll(); syncMedia();
 }
 function leaveVoice(silent){
   if(!S.voice) return;
   const was = S.voice; S.voice = null;
+  stopMic();
   for(const k of KINDS){ stopStream(S.local[k]); S.local[k]=null; }
   for(const c in S.out) KINDS.forEach(k => closeOut(c, k, true));
   for(const c in S.inc) KINDS.forEach(k => dropInc(c, k));
@@ -968,6 +1023,52 @@ function leaveVoice(silent){
   renderAll(); renderMsgs(true);
 }
 function stopStream(st){ if(st) st.getTracks().forEach(t=>t.stop()); }
+
+/* ---------------- microfone + supressão de ruído (RNNoise, IA que roda no PC) ---------------- */
+S.ns = store.get('ns', true);
+S.micRaw = null; S.nsCtx = null;
+let nsWasm = null;
+async function getMic(){
+  const raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, autoGainControl:true, noiseSuppression:!S.ns, channelCount:1}});
+  if(!S.ns) return raw;
+  try{
+    const ctx = new AudioContext({sampleRate:48000});
+    if(!nsWasm){
+      const simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+      nsWasm = await fetch(simd ? 'ns/rnnoise_simd.wasm' : 'ns/rnnoise.wasm').then(r => { if(!r.ok) throw new Error('wasm'); return r.arrayBuffer(); });
+    }
+    await ctx.audioWorklet.addModule('ns/rnnoise-worklet.js');
+    const src = ctx.createMediaStreamSource(raw);
+    const node = new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/rnnoise', {processorOptions:{maxChannels:1, wasmBinary:nsWasm}});
+    const dest = ctx.createMediaStreamDestination();
+    src.connect(node).connect(dest);
+    if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    S.micRaw = raw; S.nsCtx = ctx;
+    return dest.stream;
+  }catch(e){
+    console.warn('supressor de ruído indisponível', e);
+    toast('Não consegui ligar a supressão de ruído; usando a normal do navegador.');
+    raw.getTracks().forEach(t => t.stop());
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+  }
+}
+function stopMic(){
+  stopStream(S.local.mic); S.local.mic = null;
+  stopStream(S.micRaw); S.micRaw = null;
+  if(S.nsCtx){ S.nsCtx.close().catch(()=>{}); S.nsCtx = null; }
+}
+async function toggleNs(){
+  S.ns = !S.ns; store.set('ns', S.ns);
+  toast(S.ns ? 'Supressão de ruído ligada: barulho de fundo é cortado.' : 'Supressão de ruído desligada.');
+  if(S.voice && S.local.mic){
+    const oldMic = S.local.mic, oldRaw = S.micRaw, oldCtx = S.nsCtx;
+    S.micRaw = null; S.nsCtx = null;
+    try{ S.local.mic = await getMic(); }catch{ S.local.mic = null; }
+    stopStream(oldMic); stopStream(oldRaw); if(oldCtx) oldCtx.close().catch(()=>{});
+    applyMic(); syncMedia();
+  }
+  renderAll();
+}
 function applyMic(){
   if(S.local.mic) S.local.mic.getAudioTracks().forEach(t => t.enabled = S.micOn && !S.deaf);
   document.querySelectorAll('audio.remote').forEach(a => a.muted = S.deaf);
@@ -1237,7 +1338,8 @@ function railItem(content, title, active, badge, onclick, cls=''){
 function renderRail(){
   const r = $('#rail'); r.innerHTML = '';
   const dmUnread = Object.entries(S.unread).filter(([k])=>k.startsWith('d-')).reduce((a,[,v])=>a+v,0) + Object.keys(S.requests).length;
-  r.append(railItem('❤', 'Amigos e mensagens', S.space==='home', dmUnread, goHome));
+  const heart = el('span','heart'); heart.innerHTML = HEART_SVG;
+  r.append(railItem(heart, 'Amigos e mensagens', S.space==='home', dmUnread, goHome, 'home'));
   r.append(el('div','rsep'));
   for(const g of Object.values(S.groups)){
     const ini = g.name.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();
@@ -1312,6 +1414,8 @@ function renderAll(){
   $('#meSub').textContent = S.voice ? 'Em chamada' : 'Online';
   setBtn($('#ubMic'),'mic',{off:!S.micOn||S.deaf}); setBtn($('#ubDeaf'),'deaf',{off:S.deaf});
   setBtn($('#cMic'),'mic',{off:!S.micOn||S.deaf}); setBtn($('#cCam'),'cam',{on:!!S.local.cam}); setBtn($('#cScreen'),'screen',{on:!!S.local.screen}); setBtn($('#cLeave'),'leave');
+  setBtn($('#vbNs'),'ns',{on:S.ns, off:!S.ns}); setBtn($('#cNs'),'ns',{on:S.ns, off:!S.ns});
+  $('#vbNs').title = $('#cNs').title = 'Supressão de ruído: '+(S.ns?'ligada':'desligada');
   setBtn($('#vbCam'),'cam',{on:!!S.local.cam}); setBtn($('#vbScreen'),'screen',{on:!!S.local.screen}); setBtn($('#vbLeave'),'leave');
   $('#voicebar').hidden = !S.voice;
   if(S.voice){ $('#vstat').textContent = voicePeers(S.voice).length ? 'Voz conectada' : 'Voz conectada · esperando…'; $('#vsub').textContent = (S.voice.startsWith('d-') ? 'com '+cidTitle(S.voice) : 'sala / '+cidTitle(S.voice)); }
@@ -1349,6 +1453,7 @@ $('#toggleChat').onclick = () => { S.chatOpen=!S.chatOpen; renderAll(); renderMs
 $('#ubMic').onclick = $('#cMic').onclick = () => { ensureAudio(); if(S.deaf){ S.deaf=false; S.micOn=true; } else S.micOn=!S.micOn; store.set('micOn',S.micOn); applyMic(); broadcastState(); renderAll(); beep(S.micOn?'unmute':'mute'); };
 $('#ubDeaf').onclick = () => { ensureAudio(); S.deaf=!S.deaf; applyMic(); broadcastState(); renderAll(); beep(S.deaf?'mute':'unmute'); };
 $('#cCam').onclick = $('#vbCam').onclick = toggleCam;
+$('#cNs').onclick = $('#vbNs').onclick = toggleNs;
 $('#cScreen').onclick = $('#vbScreen').onclick = openScreenModal;
 $('#cLeave').onclick = $('#vbLeave').onclick = () => leaveVoice();
 $('#ubSet').onclick = () => {
