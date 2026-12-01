@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Escolha o que transmitir</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#313338;color:#dbdee1;font:14px "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+  header{padding:16px 20px 0}
+  h1{margin:0 0 12px;font-size:20px;color:#f2f3f5}
+  .tabs{display:flex;gap:4px}
+  .tabs button{background:none;border:0;color:#949ba4;font:inherit;padding:8px 14px;border-radius:6px 6px 0 0;cursor:pointer}
+  .tabs button.on{background:#2b2d31;color:#fff}
+  main{flex:1;overflow:auto;background:#2b2d31;margin:0 20px;padding:12px;border-radius:0 8px 8px 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-content:start}
+  .src{background:#1e1f22;border:2px solid transparent;border-radius:8px;padding:8px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+  .src.sel{border-color:#5865f2}
+  .src img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:4px;display:block}
+  .src span{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  footer{padding:14px 20px;display:flex;align-items:center;gap:12px}
+  label{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1}
+  label small{color:#949ba4}
+  input{width:18px;height:18px;accent-color:#5865f2}
+  .btn{background:#5865f2;color:#fff;border:0;border-radius:4px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.gray{background:#4e5058}
+  .btn:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <h1>Escolha o que transmitir</h1>
+  <div class="tabs"><button id="tScreen" class="on">Telas</button><button id="tWin">Janelas</button></div>
+</header>
+<main id="grid"></main>
+<footer>
+  <label><input type="checkbox" id="audio" checked> Transmitir o som do PC <small>(jogo, música…)</small></label>
+  <button class="btn gray" id="cancel">Cancelar</button>
+  <button class="btn" id="go" disabled>Transmitir</button>
+</footer>
+<script>
+  let list = [], tab = 'screen', sel = null;
+  const grid = document.getElementById('grid'), go = document.getElementById('go');
+  function render(){
+    grid.innerHTML = '';
+    for (const s of list.filter(s => tab === 'screen' ? s.screen : !s.screen)) {
+      const b = document.createElement('button'); b.className = 'src' + (sel === s.id ? ' sel' : '');
+      const img = document.createElement('img'); img.src = s.thumb;
+      const n = document.createElement('span'); n.textContent = s.name;
+      b.append(img, n);
+      b.onclick = () => { sel = s.id; go.disabled = false; render(); };
+      b.ondblclick = () => { sel = s.id; send(); };
+      grid.append(b);
+    }
+  }
+  function send(){ if (sel) window.picker.choose({ id: sel, audio: document.getElementById('audio').checked }); }
+  document.getElementById('tScreen').onclick = e => { tab = 'screen'; e.target.classList.add('on'); document.getElementById('tWin').classList.remove('on'); render(); };
+  document.getElementById('tWin').onclick = e => { tab = 'window'; e.target.classList.add('on'); document.getElementById('tScreen').classList.remove('on'); render(); };
+  document.getElementById('cancel').onclick = () => window.picker.choose(null);
+  go.onclick = send;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') window.picker.choose(null); if (e.key === 'Enter') send(); });
+  window.picker.get().then(l => { list = l || []; const first = list.find(s => s.screen); if (first) { sel = first.id; go.disabled = false; } render(); });
+</script>
+</body>
+</html>

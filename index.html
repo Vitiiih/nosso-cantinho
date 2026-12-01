@@ -257,6 +257,11 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
             <form id="addForm" class="frow"><input id="addIn" placeholder="nome de usuário, ex: bia_123" autocomplete="off"><button class="btn" id="addBtn">Enviar pedido</button></form>
             <small>A pessoa precisa estar com o app aberto pra ser encontrada.</small>
           </div>
+          <div class="fcard" id="dlCard">
+            <div class="flabel">App para Windows</div>
+            <div class="frow"><span style="flex:1;min-width:200px">Instale o Nosso Cantinho no PC, com ícone na área de trabalho e janela própria.</span><a class="btn" href="https://github.com/Vitiiih/nosso-cantinho/releases/latest/download/NossoCantinho-Setup.exe" style="text-decoration:none">⬇ Baixar para Windows</a></div>
+            <small>Na primeira vez o Windows pode mostrar "O Windows protegeu o computador": clique em <b>Mais informações → Executar assim mesmo</b>.</small>
+          </div>
           <div id="reqWrap"><h3>Pedidos recebidos</h3><div class="list" id="reqList"></div></div>
           <div id="pendWrap"><h3>Pedidos enviados</h3><div class="list" id="pendList"></div>
             <small style="color:var(--muted);font-size:12px">A outra pessoa precisa estar com o app aberto pra receber. O app fica tentando sozinho.</small></div>
@@ -1359,7 +1364,10 @@ window.addEventListener('beforeunload', () => { try{ for(const c in S.conns) sen
 // instalar como app de computador (Chrome/Edge)
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 let installEvt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+const IN_DESKTOP_APP = /Electron/i.test(navigator.userAgent);
+if(IN_DESKTOP_APP || !/Windows/i.test(navigator.userAgent)) $('#dlCard').hidden = true;
+window.addEventListener('beforeinstallprompt', e => {
+  if(IN_DESKTOP_APP) return; e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
 window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; toast('App instalado! Ele fica no menu Iniciar e na área de trabalho.'); });
 $('#installBtn').onclick = async () => { if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); installEvt = null; $('#installBtn').hidden = true; };
 

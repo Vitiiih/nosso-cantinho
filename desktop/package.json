@@ -1,0 +1,38 @@
+{
+  "name": "nosso-cantinho",
+  "productName": "Nosso Cantinho",
+  "version": "1.0.0",
+  "description": "Chat, chamadas e transmissão de tela com seus amigos.",
+  "main": "main.js",
+  "author": "Vitiiih",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.vitiiih.nossocantinho",
+    "productName": "Nosso Cantinho",
+    "files": ["main.js", "picker.html", "picker-preload.js", "offline.html", "icon.png"],
+    "compression": "maximum",
+    "electronLanguages": ["pt-BR", "en-US"],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png",
+      "artifactName": "NossoCantinho-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nosso Cantinho"
+    },
+    "directories": { "output": "dist" }
+  }
+}
