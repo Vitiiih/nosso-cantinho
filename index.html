@@ -233,6 +233,74 @@ body{background:var(--servers)}
 #login input{border:1px solid var(--line);border-radius:var(--r)}
 .rbadge{border-color:var(--servers)}
 
+/* barra de título escura (app de PC) */
+#titlebar{position:fixed;top:0;left:0;right:0;height:32px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--servers);color:#dbdee1;font-size:13px;font-weight:600;-webkit-app-region:drag;user-select:none;z-index:30}
+#titlebar .tb-heart{position:absolute;left:12px;top:5px;width:22px;height:22px}
+#titlebar .tb-heart svg{width:22px;height:22px}
+body.desktop #app{height:calc(100% - 32px);margin-top:32px}
+body.desktop .frame{margin-top:0}
+body.desktop .servers{padding-top:4px}
+body.desktop #login{top:32px}
+body.desktop #toasts{top:44px}
+body.desktop #modal,body.desktop .overlay{top:32px}
+
+/* lista lateral */
+.srv-name{padding:0 10px;gap:6px}
+.findbtn{flex:1;min-width:0;height:30px;padding:0 8px;border-radius:8px;background:var(--servers);color:var(--muted);font-size:12.5px;font-weight:600;text-align:center;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.findbtn:hover{color:var(--text)}
+.ch{padding:7px 10px;font-size:15px;font-weight:500}
+.ch.dm{padding:6px 8px}
+.nico{width:24px;height:24px;display:grid;place-items:center;flex-shrink:0}
+.nico svg{width:22px;height:22px}
+.incall{color:var(--green);display:grid;place-items:center}
+.incall svg{width:16px;height:16px}
+.cat{letter-spacing:.02em}
+
+/* topo da conversa */
+.topbar{gap:8px}
+#title{display:flex;align-items:center;gap:8px;font-size:16px}
+.tico{color:var(--muted);display:grid;place-items:center}
+.tico svg{width:22px;height:22px}
+.tico.hash{font-size:22px;font-weight:400;width:22px}
+.tav2{width:26px;height:26px;font-size:12px}
+.tav2 .dot{width:10px;height:10px;border-width:2px;border-color:var(--main)}
+#pstatus{border-left:0;padding-left:0;font-size:13px}
+#pstatus.on{color:var(--green)}
+.ibtn.tb{width:36px;height:36px}
+.ibtn.tb svg{width:22px;height:22px}
+.ibtn.tb.sel{color:#fff}
+.ibtn.tb.live{color:var(--green)}
+.ibtn.tb .cnt{position:absolute;right:0;bottom:0;background:var(--green);color:#fff;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px}
+
+/* painel de perfil (conversa privada) */
+#profile{flex:0 0 300px;background:var(--side);border-left:1px solid var(--line);overflow:auto;position:relative}
+.pbanner{height:110px}
+.pav{position:absolute;top:66px;left:16px;width:84px;height:84px;font-size:36px;box-shadow:0 0 0 6px var(--side)}
+.pav .dot{width:20px;height:20px;border-width:4px;right:2px;bottom:2px}
+.pbody{padding:52px 16px 16px}
+.pname{font-size:20px;font-weight:700;color:var(--head)}
+.phandle{color:var(--text);font-size:14px;margin-top:2px}
+.pcard{background:var(--servers);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
+.plabel{font-size:12px;font-weight:700;color:var(--head);margin:6px 0 4px}
+.plabel:first-child{margin-top:0}
+.pval{font-size:14px;margin-bottom:6px}
+.pval.muted{color:var(--muted)}
+.pgroup{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:14px}
+.pgroup:hover{background:var(--hover)}
+.pcall{width:100%;margin-top:14px;background:var(--green)}
+.pcall:hover{background:#1f8b4c}
+@media (max-width:1100px){ #profile{display:none} }
+
+/* chamada: proporções certas */
+.tile .tav{width:min(80px,28%);height:auto;aspect-ratio:1;font-size:clamp(14px,3vw,32px)}
+#tiles.spot{gap:10px;padding:12px}
+#tiles.spot .tile.big{border-radius:12px}
+#tiles.spot .smalls{gap:8px}
+#tiles.spot .smalls .tile{flex:0 0 auto;width:clamp(120px,16vw,200px);aspect-ratio:16/9;height:auto;max-height:none}
+#tiles.spot .smalls .tile .tav{width:38%;font-size:16px}
+#tiles.spot .smalls .tlabel{font-size:11px;padding:2px 6px;left:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;white-space:nowrap}
+#tiles:not(.spot) .tile{flex:0 1 calc(50% - 8px);max-width:720px}
+
 @media (max-width:760px){
   .sidebar{width:200px}
   .content.voice #chat{display:none}
@@ -254,11 +322,12 @@ body{background:var(--servers)}
   </form>
 </div>
 
+<div id="titlebar" hidden><span class="tb-heart"></span><span id="tbTitle">Nosso Cantinho</span></div>
 <div id="app" hidden>
   <nav class="servers" id="rail"></nav>
   <div class="frame">
   <aside class="sidebar">
-    <header class="srv-name"><span id="spaceName"></span><button class="ibtn" id="spaceMenu" title="Opções do grupo" hidden>⋯</button></header>
+    <header class="srv-name"><button class="findbtn" id="findBtn">Encontre ou comece uma conversa</button><span id="spaceName"></span><button class="ibtn" id="spaceMenu" title="Opções do grupo" hidden>⋯</button></header>
     <div class="channels" id="nav"></div>
     <div class="dock">
     <div class="voicebar" id="voicebar" hidden>
@@ -287,8 +356,10 @@ body{background:var(--servers)}
       <span class="sp"></span>
       <span id="net"></span>
       <button class="btn sm" id="installBtn" hidden title="Instalar como app no computador">⬇ Instalar app</button>
-      <button class="btn green sm" id="callBtn" hidden>📞 Entrar na chamada</button>
-      <button class="ibtn" id="toggleChat" title="Mostrar/ocultar chat" hidden>💬</button>
+      <button class="ibtn tb" id="callBtn" hidden></button>
+      <button class="ibtn tb" id="videoBtn" hidden title="Iniciar chamada de vídeo"></button>
+      <button class="ibtn tb" id="profileBtn" hidden title="Mostrar/ocultar perfil"></button>
+      <button class="ibtn tb" id="toggleChat" title="Mostrar/ocultar chat" hidden></button>
     </header>
     <div class="content" id="content">
       <section id="friends" hidden>
@@ -331,6 +402,7 @@ body{background:var(--servers)}
         <div id="typing"></div>
         <form id="composer"><input id="msgIn" maxlength="4000" autocomplete="off"></form>
       </section>
+      <aside id="profile" hidden></aside>
     </div>
   </main>
   </div>
@@ -400,6 +472,11 @@ const ICON = {
   deaf:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>',
   cam:'<svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
   screen:'<svg viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>',
+  friends:'<svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm8 0c-.3 0-.7 0-1.1.05A4.2 4.2 0 0 1 17 17v3h7v-3c0-2.7-5.3-4-8-4z"/></svg>',
+  person:'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>',
   ns:'<svg viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-3h2v10H7zm4-4h2v18h-2zm4 4h2v10h-2zm4 3h2v4h-2z"/></svg>',
   leave:'<svg viewBox="0 0 24 24"><path d="M12 9c-3.3 0-6.4.9-9 2.6v3.6c0 .5.4.9.9.9l3-.4c.5-.1.8-.5.8-1v-2.1A13 13 0 0 1 12 12c1.5 0 3 .2 4.3.6v2.1c0 .5.3.9.8 1l3 .4c.5 0 .9-.4.9-.9v-3.6C18.4 9.9 15.3 9 12 9z"/></svg>',
 };
@@ -1000,7 +1077,7 @@ async function joinVoice(cid){
   if(cid.startsWith('g-') && !S.groups[cid.slice(2)]) return;
   if(S.voice === cid) return openVoiceView();
   if(S.voice) leaveVoice(true);
-  stopRing(); ensureAudio();
+  stopRing(); ensureAudio(); ensureMix();
   S.voice = cid; openVoiceView();
   if(!S.local.mic){
     try{ S.local.mic = await getMic(); }
@@ -1012,7 +1089,7 @@ async function joinVoice(cid){
 function leaveVoice(silent){
   if(!S.voice) return;
   const was = S.voice; S.voice = null;
-  stopMic();
+  stopMic(); stopScreenStreams();
   for(const k of KINDS){ stopStream(S.local[k]); S.local[k]=null; }
   for(const c in S.out) KINDS.forEach(k => closeOut(c, k, true));
   for(const c in S.inc) KINDS.forEach(k => dropInc(c, k));
@@ -1071,7 +1148,9 @@ async function toggleNs(){
 }
 function applyMic(){
   if(S.local.mic) S.local.mic.getAudioTracks().forEach(t => t.enabled = S.micOn && !S.deaf);
-  document.querySelectorAll('audio.remote').forEach(a => a.muted = S.deaf);
+  // com o mixer, as vozes tocam por ele (o <audio> fica mudo, só pra o Chrome liberar o áudio)
+  document.querySelectorAll('audio.remote').forEach(a => a.muted = S.mix ? true : S.deaf);
+  if(S.mix) S.mix.master.gain.value = S.deaf ? 0 : 1;
   for(const k in tiles) if(k.endsWith(':s') && k!=='me:s') tiles[k].video.muted = S.deaf;
 }
 async function toggleCam(){
@@ -1111,15 +1190,67 @@ async function startScreen(){
   const vt = st.getVideoTracks()[0];
   if(vt){ vt.contentHint = 'motion'; vt.onended = stopScreen; }
   if(!st.getAudioTracks().length) toast('Transmitindo sem som. Pra ter som, escolha "Tela inteira" e marque "Compartilhar áudio".');
-  S.local.screen = st; S.focus = 'me:s';
+  S.screenRaw = st;
+  S.local.screen = await cleanScreenAudio(st);
+  S.focus = 'me:s';
   broadcastState(); renderAll(); syncMedia();
 }
 function stopScreen(){
   if(!S.local.screen) return;
   for(const c in S.out) closeOut(c,'screen',true);
-  stopStream(S.local.screen); S.local.screen=null;
+  stopScreenStreams();
   if(S.focus==='me:s') S.focus=null;
   broadcastState(); renderAll();
+}
+function stopScreenStreams(){
+  stopStream(S.local.screen); S.local.screen = null;
+  stopStream(S.screenRaw); S.screenRaw = null;
+  if(S.ecNodes){ S.ecNodes.forEach(n => { try{ n.disconnect(); }catch{} }); S.ecNodes = null; }
+}
+
+/* ---------------- mixer da chamada + anti-eco na transmissão ----------------
+   As vozes da chamada tocam por este mixer. O que ele toca vira "referência" pro cancelador,
+   que tira essas vozes do som do PC transmitido (senão quem fala se ouve de volta). */
+S.mix = null; S.mixSrc = {}; S.screenRaw = null; S.ecNodes = null;
+function ensureMix(){
+  if(S.mix){ if(S.mix.ctx.state==='suspended') S.mix.ctx.resume().catch(()=>{}); return S.mix; }
+  try{
+    const ctx = new AudioContext({sampleRate:48000, latencyHint:'interactive'});
+    const master = ctx.createGain(); master.connect(ctx.destination);
+    const ref = ctx.createGain(); master.connect(ref);
+    S.mix = {ctx, master, ref, ecReady:null};
+  }catch(e){ console.warn('mixer indisponível', e); S.mix = null; }
+  return S.mix;
+}
+function mixRemote(c, stream){
+  const cur = S.mixSrc[c];
+  if(cur && cur.stream === stream) return;
+  if(cur){ try{ cur.node.disconnect(); }catch{} delete S.mixSrc[c]; }
+  if(!stream || !S.mix || !stream.getAudioTracks().length) return;
+  try{
+    const node = S.mix.ctx.createMediaStreamSource(stream);
+    node.connect(S.mix.master);
+    S.mixSrc[c] = {stream, node};
+  }catch(e){ console.warn(e); }
+}
+async function cleanScreenAudio(st){
+  const at = st.getAudioTracks();
+  const mix = ensureMix();
+  if(!at.length || !mix) return st;
+  try{
+    if(!mix.ecReady) mix.ecReady = mix.ctx.audioWorklet.addModule('ns/echo-cancel.js');
+    await mix.ecReady;
+    const src = mix.ctx.createMediaStreamSource(new MediaStream(at));
+    const node = new AudioWorkletNode(mix.ctx, 'nc-echo-cancel', {numberOfInputs:2, numberOfOutputs:1, outputChannelCount:[2]});
+    const dest = mix.ctx.createMediaStreamDestination(); dest.channelCount = 2;
+    src.connect(node, 0, 0); mix.ref.connect(node, 0, 1); node.connect(dest);
+    S.ecNodes = [src, node, dest];
+    return new MediaStream([...st.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  }catch(e){
+    console.warn('anti-eco indisponível', e);
+    mix.ecReady = null;
+    return st;
+  }
 }
 
 /* ---------------- toque de chamada ---------------- */
@@ -1297,6 +1428,7 @@ function renderStage(){
     let a = audios[c];
     if(st && !a){ a = audios[c] = document.createElement('audio'); a.className='remote'; a.autoplay = true; document.body.append(a); }
     if(a && a.srcObject !== (st||null)){ a.srcObject = st || null; if(st) a.play().catch(()=>{}); }
+    mixRemote(c, st || null);
     meter(c, st || null);
   }
   meter('me', S.voice ? S.local.mic : null);
@@ -1362,6 +1494,28 @@ function voiceList(cid){
   for(const c of voicePeers(cid)) box.append(voiceMemberRow(nameOf(c), c, c, S.ps[c], false));
   return box;
 }
+function svgIcon(name, cls){ const s = el('span', cls||''); s.innerHTML = ICON[name]; return s; }
+function renderProfile(){
+  const p = $('#profile'); p.innerHTML = '';
+  const o = dmOther(S.cid), on = online(o);
+  const color = avatar(nameOf(o), o).style.background;
+  const banner = el('div','pbanner'); banner.style.background = 'linear-gradient(135deg,'+color+',#1e1f22)';
+  const av = avatar(nameOf(o), o, 'av pav'); av.append(el('span','dot'+(on?' on':'')));
+  const body = el('div','pbody');
+  body.append(el('div','pname', nameOf(o)));
+  if(handle(o)) body.append(el('div','phandle', handle(o)));
+  const card = el('div','pcard');
+  card.append(el('div','plabel','Status'), el('div','pval', voicePeers(S.cid).length ? 'Em chamada com você' : (on ? 'Online' : 'Offline')));
+  const groups = sharedGroups(o);
+  card.append(el('div','plabel','Grupos em comum — '+groups.length));
+  if(groups.length) for(const g of groups){ const r = el('div','pgroup', g.name); r.onclick = () => openGroup(g.id); card.append(r); }
+  else card.append(el('div','pval muted','Nenhum ainda'));
+  body.append(card);
+  const call = el('button','btn pcall', S.voice===S.cid ? 'Ver chamada' : 'Ligar');
+  call.onclick = () => joinVoice(S.cid);
+  body.append(call);
+  p.append(banner, av, body);
+}
 function navItem(icon, text, active, badge, onclick){
   const d = el('div','ch'+(active?' active':''));
   if(typeof icon==='string') d.append(el('span','hash',icon)); else d.append(icon);
@@ -1372,8 +1526,8 @@ function navItem(icon, text, active, badge, onclick){
 function renderNav(){
   const n = $('#nav'); n.innerHTML = '';
   if(S.space==='home'){
-    $('#spaceName').textContent = 'Mensagens'; $('#spaceMenu').hidden = true;
-    n.append(navItem('👋', 'Amigos', S.view==='friends', Object.keys(S.requests).length, goHome));
+    $('#spaceName').hidden = true; $('#findBtn').hidden = false; $('#spaceMenu').hidden = true;
+    n.append(navItem(svgIcon('friends','nico'), 'Amigos', S.view==='friends', Object.keys(S.requests).length, goHome));
     n.append(el('div','cat','Mensagens diretas'));
     const fr = Object.values(S.friends).filter(f=>f.ok).sort((a,b)=>(online(b.code)-online(a.code)) || nameOf(a.code).localeCompare(nameOf(b.code)));
     if(!fr.length) n.append(el('div','empty','Seus amigos aparecem aqui.'));
@@ -1381,18 +1535,21 @@ function renderNav(){
       const cid = dmId(f.code);
       const a = avatar(nameOf(f.code), f.code); a.append(el('span','dot'+(online(f.code)?' on':''))); a.dataset.speak = f.code;
       const inCall = voicePeers(cid).length > 0;
-      n.append(navItem(a, nameOf(f.code)+(inCall?' 🔊':''), S.cid===cid, S.unread[cid], () => openDM(f.code)));
+      const item = navItem(a, nameOf(f.code), S.cid===cid, S.unread[cid], () => openDM(f.code));
+      item.classList.add('dm');
+      if(inCall){ const sp = svgIcon('speaker','incall'); sp.title = 'Em chamada'; item.insertBefore(sp, item.querySelector('.badge')); }
+      n.append(item);
       if(S.voice===cid || inCall) n.append(voiceList(cid));
     }
     return;
   }
   const g = S.groups[S.space]; if(!g) return;
   const cid = 'g-'+g.id;
-  $('#spaceName').textContent = g.name; $('#spaceMenu').hidden = false;
+  $('#spaceName').textContent = g.name; $('#spaceName').hidden = false; $('#findBtn').hidden = true; $('#spaceMenu').hidden = false;
   n.append(el('div','cat','Canais de texto'));
   n.append(navItem('#', 'geral', S.cid===cid && S.view==='text', S.unread[cid], () => openGroup(g.id, 'text')));
   n.append(el('div','cat','Canais de voz'));
-  n.append(navItem('🔊', 'sala', S.cid===cid && S.view==='voice', 0, () => joinVoice(cid)));
+  n.append(navItem(svgIcon('speaker','nico'), 'sala', S.cid===cid && S.view==='voice', 0, () => joinVoice(cid)));
   n.append(voiceList(cid));
   n.append(el('div','cat','Membros — '+g.members.length));
   for(const c of g.members){
@@ -1427,14 +1584,26 @@ function renderAll(){
 
   // topo
   const v = S.view, cid = S.cid, dm = cid && cid.startsWith('d-');
-  $('#title').textContent = v==='friends' ? '👋 Amigos' : v==='voice' ? '🔊 '+(dm?'Chamada com '+cidTitle(cid):'sala · '+cidTitle(cid)) : dm ? '@ '+cidTitle(cid) : '# geral';
+  const tt = $('#title'); tt.innerHTML = '';
+  if(v==='friends'){ tt.append(svgIcon('friends','tico'), document.createTextNode('Amigos')); }
+  else if(v==='voice'){ tt.append(svgIcon('speaker','tico'), document.createTextNode(dm ? cidTitle(cid) : 'sala')); }
+  else if(dm){ const o = dmOther(cid); const a = avatar(nameOf(o), o, 'av tav2'); a.append(el('span','dot'+(online(o)?' on':''))); tt.append(a, document.createTextNode(cidTitle(cid))); }
+  else { tt.append(el('span','tico hash','#'), document.createTextNode('geral')); }
+  $('#tbTitle').textContent = v==='friends' ? 'Amigos' : dm ? cidTitle(cid) : cid ? cidTitle(cid) : 'Nosso Cantinho';
   const ps_ = $('#pstatus');
-  if(v!=='friends' && dm){ const o=dmOther(cid); ps_.textContent = online(o) ? '● online' : '○ offline'; ps_.style.color = online(o) ? 'var(--green)' : ''; }
-  else if(v!=='friends' && cid){ const g=S.groups[cid.slice(2)]; const on = g ? g.members.filter(c=>c!==S.code && online(c)).length : 0; ps_.textContent = on+' online'; ps_.style.color=''; }
-  else ps_.textContent = '';
-  $('#callBtn').hidden = !(v==='text' && cid);
-  $('#callBtn').textContent = S.voice===cid ? '🔊 Ver chamada' : (voicePeers(cid).length ? '📞 Entrar na chamada ('+voicePeers(cid).length+')' : '📞 '+(dm?'Ligar':'Entrar na sala'));
-  $('#toggleChat').hidden = v!=='voice';
+  if(v!=='friends' && dm){ const o=dmOther(cid); ps_.textContent = online(o) ? 'online' : 'offline'; ps_.className = online(o) ? 'on' : ''; }
+  else if(v!=='friends' && cid){ const g=S.groups[cid.slice(2)]; const on = g ? g.members.filter(c=>c!==S.code && online(c)).length : 0; ps_.textContent = cidTitle(cid)+' · '+on+' online'; ps_.className=''; }
+  else { ps_.textContent = ''; ps_.className=''; }
+  const inThis = S.voice===cid, others = voicePeers(cid).length;
+  const cb = $('#callBtn'); cb.hidden = !(v==='text' && cid);
+  cb.innerHTML = ICON.phone + (others && !inThis ? '<span class="cnt">'+others+'</span>' : '');
+  cb.classList.toggle('live', inThis || others > 0);
+  cb.title = inThis ? 'Ver chamada' : others ? 'Entrar na chamada ('+others+')' : (dm ? 'Iniciar chamada de voz' : 'Entrar na sala de voz');
+  const vb = $('#videoBtn'); vb.hidden = !(v==='text' && cid); vb.innerHTML = ICON.cam;
+  const pb = $('#profileBtn'); pb.hidden = !(v==='text' && dm); pb.innerHTML = ICON.person; pb.classList.toggle('sel', S.showProfile);
+  const tc = $('#toggleChat'); tc.hidden = v!=='voice'; tc.innerHTML = ICON.chat; tc.classList.toggle('sel', S.chatOpen);
+  $('#profile').hidden = !(v==='text' && dm && S.showProfile);
+  if(!$('#profile').hidden) renderProfile();
   $('#msgIn').placeholder = dm ? 'Conversar com @'+cidTitle(cid) : 'Conversar em #geral';
 
   // conteúdo
@@ -1448,6 +1617,16 @@ function renderAll(){
 }
 
 $('#callBtn').onclick = () => { if(S.cid) joinVoice(S.cid); };
+$('#videoBtn').onclick = async () => { if(!S.cid) return; await joinVoice(S.cid); if(S.voice && !S.local.cam) toggleCam(); };
+S.showProfile = store.get('showProfile', true);
+$('#profileBtn').onclick = () => { S.showProfile = !S.showProfile; store.set('showProfile', S.showProfile); renderAll(); };
+$('#findBtn').onclick = () => { goHome(); setTimeout(() => $('#addIn').focus(), 0); };
+// barra de título escura no app de PC (quando a janela usa a barra desenhada pelo app)
+if(navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible){
+  document.body.classList.add('desktop');
+  $('#titlebar').hidden = false;
+  $('.tb-heart').innerHTML = HEART_SVG;
+}
 $('#vstat').onclick = openVoiceView;
 $('#toggleChat').onclick = () => { S.chatOpen=!S.chatOpen; renderAll(); renderMsgs(true); };
 $('#ubMic').onclick = $('#cMic').onclick = () => { ensureAudio(); if(S.deaf){ S.deaf=false; S.micOn=true; } else S.micOn=!S.micOn; store.set('micOn',S.micOn); applyMic(); broadcastState(); renderAll(); beep(S.micOn?'unmute':'mute'); };

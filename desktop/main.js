@@ -17,6 +17,9 @@ function createWindow() {
     backgroundColor: '#313338', title: 'Nosso Cantinho',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
+    // barra de título escura, desenhada pelo próprio app (os botões de janela ficam por conta do Windows)
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#1e1f22', symbolColor: '#b5bac1', height: 32 },
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
   win.loadURL(APP_URL);
