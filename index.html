@@ -233,6 +233,71 @@ body{background:var(--servers)}
 #login input{border:1px solid var(--line);border-radius:var(--r)}
 .rbadge{border-color:var(--servers)}
 
+/* ---------- configurações (tela cheia, estilo Discord) ---------- */
+#settings{position:fixed;inset:0;z-index:25;display:flex;background:var(--main)}
+#userModal{z-index:35}
+body.desktop #settings{top:32px}
+.snav{flex:1 0 218px;display:flex;justify-content:flex-end;background:var(--side);overflow:auto}
+.snav-in{width:218px;padding:60px 6px 20px 20px}
+.snav .shead{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);padding:6px 10px;margin-top:8px}
+.snav .sitem{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:6px;color:#b5bac1;font-size:15px;font-weight:500;margin-bottom:2px}
+.snav .sitem:hover{background:var(--hover);color:var(--text)}
+.snav .sitem.on{background:var(--sel);color:#fff}
+.snav .sitem.red{color:#f23f43}
+.snav .ssep{height:1px;background:var(--line2);margin:8px 10px}
+.snav .sver{font-size:12px;color:var(--muted);padding:8px 10px}
+.sbody{flex:1 1 800px;position:relative;overflow:auto}
+.sbody-in{max-width:740px;padding:60px 40px 80px}
+.sbody h1{font-size:20px;color:var(--head);margin:0 0 20px}
+.sbody h2{font-size:12px;font-weight:700;text-transform:uppercase;color:#b5bac1;margin:28px 0 8px}
+.sclose{position:fixed;top:60px;right:max(20px,calc(50% - 560px));display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted)}
+body.desktop .sclose{top:92px}
+.sclose span{width:36px;height:36px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:16px}
+.sclose small{font-size:12px;font-weight:600}
+.sclose:hover{color:var(--text)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.srow .slabel b{display:block;color:var(--head);font-weight:500}
+.srow .slabel span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sfield label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#b5bac1;margin-bottom:8px}
+.sfield select,.sfield input[type=text]{width:100%;background:var(--servers);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;outline:none}
+.sslider{display:flex;align-items:center;gap:12px}
+.sslider input[type=range]{flex:1;accent-color:var(--accent)}
+.sslider output{min-width:46px;text-align:right;color:var(--text);font-size:13px}
+.switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:#80848e;border-radius:12px;transition:.15s;cursor:pointer}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked + i{background:var(--green)}
+.switch input:checked + i::after{transform:translateX(18px)}
+.meter{position:relative;height:10px;border-radius:5px;background:#ffffff14;overflow:hidden;margin-top:10px}
+.meter .lvl{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--green);transition:width .05s}
+.meter .thr{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--yellow)}
+.scard{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:16px}
+.acct{overflow:hidden;padding:0}
+.acct .abanner{height:100px}
+.acct .arow{display:flex;align-items:flex-end;gap:14px;padding:0 16px;margin-top:-36px}
+.acct .arow .av{width:80px;height:80px;font-size:34px;box-shadow:0 0 0 6px var(--side)}
+.acct .arow b{font-size:20px;color:var(--head);padding-bottom:8px}
+.acct .afields{margin:16px;background:var(--servers);border-radius:10px;padding:4px 16px}
+.acct .afield{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.acct .afield:last-child{border-bottom:0}
+.acct .afield small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#b5bac1}
+.camprev{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top:10px;object-fit:cover}
+.kbd{background:var(--servers);border:1px solid var(--line2);border-bottom-width:3px;border-radius:6px;padding:2px 8px;font-size:13px;font-family:inherit;color:var(--head)}
+/* menu de volume do usuário (botão direito) */
+.umenu{position:fixed;z-index:40;width:230px;background:#111214;border:1px solid var(--line2);border-radius:8px;padding:8px;box-shadow:0 8px 24px #0009}
+.umenu .uh{font-weight:700;color:var(--head);padding:4px 6px 8px}
+.umenu label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#b5bac1;padding:4px 6px}
+.umenu .sslider{padding:0 6px 8px}
+.umenu .uitem{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 6px;border-radius:4px;font-size:14px;color:var(--text)}
+.umenu .uitem:hover{background:var(--accent);color:#fff}
+.mtext{font-size:var(--chat-font,15px)}
+body.compact .msg{margin-top:4px}
+body.compact .msg .av{width:28px;height:28px;font-size:12px}
+body.compact .msg.grouped{padding-left:60px}
+@media (max-width:760px){ .snav{flex-basis:160px} .snav-in{width:160px;padding-left:8px} .sbody-in{padding:60px 16px} .sgrid{grid-template-columns:1fr} }
+
 /* caixa de mensagem com botão + */
 #composer{margin:0 16px 10px;padding:0 6px 0 4px;display:flex;align-items:center;gap:4px;background:var(--input);border:1px solid var(--line);border-radius:10px}
 #composer:focus-within{border-color:#ffffff26}
@@ -479,6 +544,13 @@ body.desktop #modal,body.desktop .overlay{top:32px}
     </div>
   </form>
 </div>
+<div id="settings" hidden>
+  <nav class="snav"><div class="snav-in" id="snav"></div></nav>
+  <section class="sbody"><div class="sbody-in" id="sbody"></div>
+    <button class="sclose" id="sclose" title="Fechar (Esc)"><span>✕</span><small>ESC</small></button>
+  </section>
+</div>
+<div id="umenu" class="umenu" hidden></div>
 <div id="toasts"></div>
 
 <script>
@@ -1111,7 +1183,7 @@ async function joinVoice(cid){
   if(S.voice === cid) return openVoiceView();
   if(S.voice) leaveVoice(true);
   stopRing(); ensureAudio(); ensureMix();
-  S.voice = cid; openVoiceView();
+  S.voice = cid; S.micTestOnly = false; openVoiceView();
   if(!S.local.mic){
     try{ S.local.mic = await getMic(); }
     catch(e){ S.local.mic = null; toast('Sem microfone ('+e.name+'). Você entra só ouvindo.'); }
@@ -1134,63 +1206,98 @@ function leaveVoice(silent){
 }
 function stopStream(st){ if(st) st.getTracks().forEach(t=>t.stop()); }
 
+/* ---------------- configurações (salvas no PC) ---------------- */
+const CFG_DEFAULT = {inVol:100, outVol:100, ec:true, agc:true, gate:false, gateLevel:-50, inputId:'', outputId:'', camId:'',
+  duck:80, screenEc:true, sounds:true, notif:false, fontSize:15, compact:false, userVol:{}, userMute:{}};
+S.cfg = Object.assign({}, CFG_DEFAULT, store.get('cfg', {}));
+if(typeof S.cfg.ns !== 'boolean') S.cfg.ns = store.get('ns', true);
+function saveCfg(){ store.set('cfg', S.cfg); }
+
 /* ---------------- microfone + supressão de ruído (RNNoise, IA que roda no PC) ---------------- */
-S.ns = store.get('ns', true);
-S.micRaw = null; S.nsCtx = null;
+S.ns = S.cfg.ns;
+S.micRaw = null; S.nsCtx = null; S.micChain = null;
 let nsWasm = null;
+// Caminho do microfone: dispositivo → supressão de ruído (RNNoise) → volume de entrada → "portão" de sensibilidade → chamada
 async function getMic(){
-  const raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, autoGainControl:true, noiseSuppression:!S.ns, channelCount:1}});
-  if(!S.ns) return raw;
+  const c = S.cfg;
+  const raw = await navigator.mediaDevices.getUserMedia({audio:{
+    deviceId: c.inputId ? {ideal:c.inputId} : undefined,
+    echoCancellation:c.ec, autoGainControl:c.agc, noiseSuppression:!S.ns, channelCount:1}});
   try{
     const ctx = new AudioContext({sampleRate:48000});
-    if(!nsWasm){
-      const simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
-      nsWasm = await fetch(simd ? 'ns/rnnoise_simd.wasm' : 'ns/rnnoise.wasm').then(r => { if(!r.ok) throw new Error('wasm'); return r.arrayBuffer(); });
+    let node = ctx.createMediaStreamSource(raw);
+    if(S.ns){
+      try{
+        if(!nsWasm){
+          const simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+          nsWasm = await fetch(simd ? 'ns/rnnoise_simd.wasm' : 'ns/rnnoise.wasm').then(r => { if(!r.ok) throw new Error('wasm'); return r.arrayBuffer(); });
+        }
+        await ctx.audioWorklet.addModule('ns/rnnoise-worklet.js');
+        const nsn = new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/rnnoise', {processorOptions:{maxChannels:1, wasmBinary:nsWasm}});
+        node.connect(nsn); node = nsn;
+      }catch(e){ console.warn('supressor de ruído indisponível', e); toast('Não consegui ligar a supressão de ruído.'); }
     }
-    await ctx.audioWorklet.addModule('ns/rnnoise-worklet.js');
-    const src = ctx.createMediaStreamSource(raw);
-    const node = new AudioWorkletNode(ctx, '@sapphi-red/web-noise-suppressor/rnnoise', {processorOptions:{maxChannels:1, wasmBinary:nsWasm}});
+    const gain = ctx.createGain(); gain.gain.value = c.inVol / 100;
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    const gate = ctx.createGain(); gate.gain.value = c.gate ? 0 : 1;
     const dest = ctx.createMediaStreamDestination();
-    src.connect(node).connect(dest);
+    node.connect(gain); gain.connect(an); gain.connect(gate); gate.connect(dest);
     if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
     S.micRaw = raw; S.nsCtx = ctx;
+    S.micChain = {ctx, gain, gate, an, buf:new Float32Array(1024), open:!c.gate, hold:0, level:-100};
     return dest.stream;
   }catch(e){
-    console.warn('supressor de ruído indisponível', e);
-    toast('Não consegui ligar a supressão de ruído; usando a normal do navegador.');
-    raw.getTracks().forEach(t => t.stop());
-    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    console.warn('cadeia do microfone indisponível', e);
+    return raw;
   }
 }
+// nível do microfone (pra barra de teste) + portão de sensibilidade
+setInterval(() => {
+  const m = S.micChain; if(!m) return;
+  m.an.getFloatTimeDomainData(m.buf);
+  let s = 0; for(const v of m.buf) s += v*v;
+  m.level = 20 * Math.log10(Math.sqrt(s / m.buf.length) + 1e-9);
+  const now = performance.now();
+  let open = true;
+  if(S.cfg.gate){ if(m.level > S.cfg.gateLevel) m.hold = now + 300; open = m.hold > now; }
+  if(open !== m.open){ m.open = open; m.gate.gain.setTargetAtTime(open ? 1 : 0, m.ctx.currentTime, open ? 0.005 : 0.05); }
+  if(window.__micMeter) window.__micMeter(m.level, open);
+}, 30);
 function stopMic(){
   stopStream(S.local.mic); S.local.mic = null;
   stopStream(S.micRaw); S.micRaw = null;
+  S.micChain = null;
   if(S.nsCtx){ S.nsCtx.close().catch(()=>{}); S.nsCtx = null; }
 }
+// troca o microfone "a quente" (mudou dispositivo, supressão, eco…)
+async function rebuildMic(){
+  if(!S.local.mic) return;
+  const oldMic = S.local.mic, oldRaw = S.micRaw, oldCtx = S.nsCtx;
+  S.micRaw = null; S.nsCtx = null; S.micChain = null;
+  try{ S.local.mic = await getMic(); }catch(e){ S.local.mic = null; toast('Não consegui abrir o microfone ('+e.name+').'); }
+  stopStream(oldMic); stopStream(oldRaw); if(oldCtx) oldCtx.close().catch(()=>{});
+  applyMic(); syncMedia(); renderAll();
+}
 async function toggleNs(){
-  S.ns = !S.ns; store.set('ns', S.ns);
+  S.ns = !S.ns; S.cfg.ns = S.ns; saveCfg();
   toast(S.ns ? 'Supressão de ruído ligada: barulho de fundo é cortado.' : 'Supressão de ruído desligada.');
-  if(S.voice && S.local.mic){
-    const oldMic = S.local.mic, oldRaw = S.micRaw, oldCtx = S.nsCtx;
-    S.micRaw = null; S.nsCtx = null;
-    try{ S.local.mic = await getMic(); }catch{ S.local.mic = null; }
-    stopStream(oldMic); stopStream(oldRaw); if(oldCtx) oldCtx.close().catch(()=>{});
-    applyMic(); syncMedia();
-  }
+  await rebuildMic();
   renderAll();
 }
 function applyMic(){
   if(S.local.mic) S.local.mic.getAudioTracks().forEach(t => t.enabled = S.micOn && !S.deaf);
   // com o mixer, as vozes tocam por ele (o <audio> fica mudo, só pra o Chrome liberar o áudio)
   document.querySelectorAll('audio.remote').forEach(a => a.muted = S.mix ? true : S.deaf);
-  if(S.mix) S.mix.master.gain.value = S.deaf ? 0 : 1;
+  if(S.mix) S.mix.master.gain.value = S.deaf ? 0 : S.cfg.outVol / 100;
+  for(const c in S.mixSrc) S.mixSrc[c].gain.gain.value = userGain(c);
+  if(S.micChain) S.micChain.gain.gain.value = S.cfg.inVol / 100;
   for(const k in tiles) if(k.endsWith(':s') && k!=='me:s') tiles[k].video.muted = S.deaf;
 }
 async function toggleCam(){
   if(S.local.cam){ for(const c in S.out) closeOut(c,'cam',true); stopStream(S.local.cam); S.local.cam=null; broadcastState(); renderAll(); return; }
   if(!S.voice){ if(!S.cid) return; await joinVoice(S.cid); if(!S.voice) return; }
   try{
-    S.local.cam = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+    S.local.cam = await navigator.mediaDevices.getUserMedia({video:{deviceId: S.cfg.camId ? {ideal:S.cfg.camId} : undefined, width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
     S.local.cam.getVideoTracks()[0].onended = () => { if(S.local.cam){ for(const c in S.out) closeOut(c,'cam',true); S.local.cam=null; broadcastState(); renderAll(); } };
   }catch(e){ toast('Não consegui abrir a câmera ('+e.name+').'); return; }
   broadcastState(); renderAll(); syncMedia();
@@ -1252,6 +1359,7 @@ function ensureMix(){
     const master = ctx.createGain(); master.connect(ctx.destination);
     const ref = ctx.createGain(); master.connect(ref);
     S.mix = {ctx, master, ref, ecReady:null};
+    applyOutputDevice();
   }catch(e){ console.warn('mixer indisponível', e); S.mix = null; }
   return S.mix;
 }
@@ -1262,14 +1370,22 @@ function mixRemote(c, stream){
   if(!stream || !S.mix || !stream.getAudioTracks().length) return;
   try{
     const node = S.mix.ctx.createMediaStreamSource(stream);
-    node.connect(S.mix.master);
-    S.mixSrc[c] = {stream, node};
+    const gain = S.mix.ctx.createGain(); gain.gain.value = userGain(c);
+    node.connect(gain); gain.connect(S.mix.master);
+    S.mixSrc[c] = {stream, node, gain};
   }catch(e){ console.warn(e); }
+}
+function userGain(c){ return S.cfg.userMute[c] ? 0 : (S.cfg.userVol[c] ?? 100) / 100; }
+function applyOutputDevice(){
+  const id = S.cfg.outputId || '';
+  if(S.mix && S.mix.ctx.setSinkId) S.mix.ctx.setSinkId(id).catch(()=>{});
+  if(actx && actx.setSinkId) actx.setSinkId(id).catch(()=>{});
+  document.querySelectorAll('video').forEach(v => { if(v.setSinkId) v.setSinkId(id).catch(()=>{}); });
 }
 async function cleanScreenAudio(st){
   const at = st.getAudioTracks();
   const mix = ensureMix();
-  if(!at.length || !mix) return st;
+  if(!at.length || !mix || !S.cfg.screenEc) return st;
   try{
     if(!mix.ecReady) mix.ecReady = mix.ctx.audioWorklet.addModule('ns/echo-cancel.js');
     await mix.ecReady;
@@ -1277,6 +1393,7 @@ async function cleanScreenAudio(st){
     const node = new AudioWorkletNode(mix.ctx, 'nc-echo-cancel', {numberOfInputs:2, numberOfOutputs:1, outputChannelCount:[2]});
     const dest = mix.ctx.createMediaStreamDestination(); dest.channelCount = 2;
     src.connect(node, 0, 0); mix.ref.connect(node, 0, 1); node.connect(dest);
+    node.port.postMessage({duck: S.cfg.duck / 100});
     S.ecNodes = [src, node, dest];
     return new MediaStream([...st.getVideoTracks(), ...dest.stream.getAudioTracks()]);
   }catch(e){
@@ -1305,7 +1422,7 @@ $('#ringNo').onclick = stopRing;
 let actx = null;
 function ensureAudio(){ try{ actx = actx || new AudioContext(); if(actx.state==='suspended') actx.resume(); }catch{} }
 function beep(kind){
-  if(!actx) return;
+  if(!actx || !S.cfg.sounds) return;
   const seq = {join:[520,780], leave:[780,520], msg:[880], mute:[400], unmute:[600], ring:[660,880,660]}[kind] || [600];
   let t = actx.currentTime;
   for(const f of seq){
@@ -1360,15 +1477,21 @@ function addMsgs(cid, list, live){
   for(const raw of Array.isArray(list)?list:[]){
     const m = clean(raw); if(!m || ids.has(m.id)) continue;
     arr.push(m); ids.add(m.id); added++;
-    if(live && m.code !== S.code) notifyMsg(cid);
+    if(live && m.code !== S.code) notifyMsg(cid, m);
   }
   if(!added) return;
   arr.sort((a,b)=>a.ts-b.ts); saveMsgs(cid);
   if(cid===S.cid) renderMsgs();
 }
 function chatVisible(cid){ return !document.hidden && cid===S.cid && (S.view==='text' || (S.view==='voice' && S.chatOpen)); }
-function notifyMsg(cid){
+function notifyMsg(cid, m){
   if(!chatVisible(cid)){ S.unread[cid] = (S.unread[cid]||0)+1; store.set('unread', S.unread); beep('msg'); renderNav(); renderRail(); renderBadge(); }
+  if(S.cfg.notif && document.hidden && m && window.Notification && Notification.permission === 'granted'){
+    try{
+      const n = new Notification(m.name + (cid.startsWith('g-') ? ' em '+cidTitle(cid) : ''), {body: m.file ? '📎 '+m.file.name : m.text.slice(0,140), icon:'icon-192.png', tag:cid, silent:true});
+      n.onclick = () => { window.focus(); if(cid.startsWith('d-')) openDM(dmOther(cid)); else openGroup(cid.slice(2)); n.close(); };
+    }catch{}
+  }
 }
 document.addEventListener('visibilitychange', () => { if(S.cid && chatVisible(S.cid)){ clearUnread(S.cid); renderAll(); } });
 $('#composer').onsubmit = e => {
@@ -1666,7 +1789,7 @@ function renderStage(){
   const me = getTile('me'); setAvatar(me, S.name, S.code, 'me'); setVideo(me, S.local.cam); label(me, S.name, !S.micOn||S.deaf); visible.push('me');
   for(const c of voicePeers(S.voice)){
     const p = S.ps[c], r = S.remote[c] || {};
-    const t = getTile(c); setAvatar(t, nameOf(c), c, c); setVideo(t, p.cam ? r.cam : null); label(t, nameOf(c), !p.micOn||p.deaf); visible.push(c);
+    const t = getTile(c); t.dataset.user = c; setAvatar(t, nameOf(c), c, c); setVideo(t, p.cam ? r.cam : null); label(t, nameOf(c), !p.micOn||p.deaf); visible.push(c);
   }
   if(S.local.screen){ const t=getTile('me:s'); setVideo(t, S.local.screen); label(t,'Sua tela (prévia)'); visible.push('me:s'); }
   for(const c of voicePeers(S.voice)){
@@ -1708,7 +1831,7 @@ function renderRail(){
   r.append(railItem('+', 'Criar grupo', false, 0, () => openGroupModal('create'), 'add'));
 }
 function voiceMemberRow(name, key, speak, st, isMe){
-  const r = el('div','vm'); const a = avatar(name, key); a.dataset.speak = speak; r.append(a, el('span',null,name));
+  const r = el('div','vm'); if(!isMe) r.dataset.user = key; const a = avatar(name, key); a.dataset.speak = speak; r.append(a, el('span',null,name));
   const ic = el('span','ico');
   if(st.screen){ const l=el('span','live','AO VIVO'); l.onclick=e=>{ e.stopPropagation(); S.focus = isMe?'me:s':key+':s'; openVoiceView(); }; ic.append(l); }
   if(st.cam){ const s=el('span'); s.innerHTML=ICON.cam; ic.append(s); }
@@ -1763,7 +1886,7 @@ function renderNav(){
       const a = avatar(nameOf(f.code), f.code); a.append(el('span','dot'+(online(f.code)?' on':''))); a.dataset.speak = f.code;
       const inCall = voicePeers(cid).length > 0;
       const item = navItem(a, nameOf(f.code), S.cid===cid, S.unread[cid], () => openDM(f.code));
-      item.classList.add('dm');
+      item.classList.add('dm'); item.dataset.user = f.code;
       if(inCall){ const sp = svgIcon('speaker','incall'); sp.title = 'Em chamada'; item.insertBefore(sp, item.querySelector('.badge')); }
       n.append(item);
       if(S.voice===cid || inCall) n.append(voiceList(cid));
@@ -1781,7 +1904,7 @@ function renderNav(){
   n.append(el('div','cat','Membros — '+g.members.length));
   for(const c of g.members){
     const me = c===S.code, on = me || online(c);
-    const row = el('div','mem'+(on?' on':''));
+    const row = el('div','mem'+(on?' on':'')); if(!me) row.dataset.user = c;
     const a = avatar(nameOf(c), c); a.append(el('span','dot'+(on?' on':''))); a.dataset.speak = me ? 'me' : c;
     row.append(a, el('span',null, nameOf(c)+(me?' (você)':'')+(c===g.owner?' 👑':'')));
     if(!me && !S.friends[c]){ const ad = el('span','add','+ amigo'); ad.title='Enviar pedido de amizade'; ad.onclick = () => addFriend(c); row.append(ad); }
@@ -1862,14 +1985,242 @@ $('#cCam').onclick = $('#vbCam').onclick = toggleCam;
 $('#cNs').onclick = $('#vbNs').onclick = toggleNs;
 $('#cScreen').onclick = $('#vbScreen').onclick = openScreenModal;
 $('#cLeave').onclick = $('#vbLeave').onclick = () => leaveVoice();
-$('#ubSet').onclick = () => {
-  const c = prompt('Configurações:\n1 = Trocar meu nome de exibição\n2 = Copiar meu link de convite\n3 = Apagar histórico desta conversa neste PC\n4 = Trocar meu nome de usuário (@'+S.username+')\n\nDigite o número:');
-  if(c==='1'){ const n=(prompt('Novo nome:', S.name)||'').trim().slice(0,32); if(n){ S.name=n; store.set('name',n); for(const x in S.conns) sendTo(x, {t:'hello', uid:S.uid, name:S.name, username:S.username, ...myState(x)}); renderAll(); } }
-  if(c==='4') askUsername();
-  if(c==='2') $('#copyInvite').click();
-  if(c==='3'){ if(!S.cid) return toast('Abra uma conversa primeiro.'); if(confirm('Apagar as mensagens desta conversa salvas neste PC? (os outros continuam com elas)')){ S.msgs[S.cid]=[]; saveMsgs(S.cid); renderMsgs(true); } }
-};
-document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('#modal').hidden=true; $('#groupModal').hidden=true; } });
+/* ---------------- tela de configurações (estilo Discord) ---------------- */
+const SECTIONS = [
+  ['h','Configurações de usuário'], ['conta','Minha conta'], ['privacidade','Dados e privacidade'],
+  ['h','Configurações do app'], ['voz','Voz e vídeo'], ['notif','Notificações'], ['aparencia','Aparência'], ['atalhos','Atalhos de teclado'],
+  ['sep'], ['sair','Sair', 'red'],
+];
+let curSection = 'conta', camPreview = null;
+function openSettings(sec){
+  curSection = sec || curSection;
+  $('#settings').hidden = false;
+  renderSettings();
+}
+function closeSettings(){
+  $('#settings').hidden = true;
+  stopMicTest(); stopCamPreview(); window.__micMeter = null;
+}
+$('#ubSet').onclick = () => openSettings();
+$('#sclose').onclick = closeSettings;
+function sswitch(checked, onchange){
+  const l = el('label','switch'); const i = document.createElement('input'); i.type='checkbox'; i.checked=!!checked;
+  i.onchange = () => onchange(i.checked); l.append(i, el('i')); return l;
+}
+function srow(title, desc, control){
+  const r = el('div','srow'); const lb = el('div','slabel'); lb.append(el('b',null,title)); if(desc) lb.append(el('span',null,desc));
+  r.append(lb, control); return r;
+}
+function sslider(min, max, val, fmt, oninput, onchange){
+  const w = el('div','sslider'); const i = document.createElement('input'); i.type='range'; i.min=min; i.max=max; i.value=val;
+  const o = el('output',null,fmt(+val));
+  i.oninput = () => { o.textContent = fmt(+i.value); oninput && oninput(+i.value); };
+  if(onchange) i.onchange = () => onchange(+i.value);
+  w.append(i, o); return w;
+}
+function sfield(label, control){ const f = el('div','sfield'); f.append(el('label',null,label), control); return f; }
+function sselect(options, value, onchange){
+  const s = document.createElement('select');
+  for(const [v,t] of options){ const o = document.createElement('option'); o.value=v; o.textContent=t; s.append(o); }
+  s.value = value; s.onchange = () => onchange(s.value); return s;
+}
+async function deviceOptions(kind, fallback){
+  let list = [];
+  try{ list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === kind); }catch{}
+  const opts = [['', fallback]];
+  list.forEach((d, i) => { if(d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications') opts.push([d.deviceId, d.label || (fallback+' '+(i+1))]); });
+  return opts;
+}
+function renderSettings(){
+  const nav = $('#snav'); nav.innerHTML = '';
+  for(const [id, label, cls] of SECTIONS){
+    if(id==='h'){ nav.append(el('div','shead',label)); continue; }
+    if(id==='sep'){ nav.append(el('div','ssep')); continue; }
+    const b = el('button','sitem'+(id===curSection?' on':'')+(cls?' '+cls:''), label);
+    b.onclick = () => {
+      if(id==='sair') return logout();
+      if(curSection==='voz'){ stopMicTest(); stopCamPreview(); window.__micMeter = null; }
+      curSection = id; renderSettings();
+    };
+    nav.append(b);
+  }
+  nav.append(el('div','ssep'), el('div','sver','Nosso Cantinho · '+(IN_DESKTOP_APP ? 'app de PC' : 'navegador')));
+  const body = $('#sbody'); body.innerHTML = '';
+  ({conta:secConta, privacidade:secPrivacidade, voz:secVoz, notif:secNotif, aparencia:secAparencia, atalhos:secAtalhos})[curSection](body);
+}
+function secConta(b){
+  b.append(el('h1',null,'Minha conta'));
+  const card = el('div','scard acct');
+  const color = avatar(S.name, S.code).style.background;
+  const banner = el('div','abanner'); banner.style.background = 'linear-gradient(135deg,'+color+',#1e1f22)';
+  const row = el('div','arow'); row.append(avatar(S.name, S.code), el('b',null,S.name));
+  const f = el('div','afields');
+  const field = (label, value, btnText, onclick) => { const r = el('div','afield'); const t = el('div'); t.append(el('small',null,label), el('div',null,value)); const bt = el('button','btn gray sm',btnText); bt.onclick = onclick; r.append(t, bt); return r; };
+  f.append(
+    field('Nome de exibição', S.name, 'Editar', () => {
+      const n = (prompt('Novo nome de exibição:', S.name)||'').trim().slice(0,32);
+      if(n){ S.name = n; store.set('name', n); for(const x in S.conns) sendTo(x, {t:'hello', uid:S.uid, name:S.name, username:S.username, ...myState(x)}); renderAll(); renderSettings(); }
+    }),
+    field('Nome de usuário', S.username ? '@'+S.username : '(nenhum)', 'Editar', () => { askUsername(); }),
+    field('Link de convite', 'Quem abrir já vem com você preenchido pra adicionar', 'Copiar', () => $('#copyInvite').click()),
+  );
+  card.append(banner, row, f);
+  b.append(card);
+}
+function secPrivacidade(b){
+  b.append(el('h1',null,'Dados e privacidade'));
+  const intro = el('p',null,'Suas mensagens ficam salvas só nos PCs de quem está na conversa. Chamadas, telas e arquivos vão direto de um PC pro outro, com criptografia, sem passar por servidor.');
+  intro.style.color = 'var(--muted)'; b.append(intro);
+  const clearThis = el('button','btn gray sm','Apagar');
+  clearThis.onclick = () => { if(!S.cid) return toast('Abra uma conversa primeiro.'); if(confirm('Apagar as mensagens de "'+cidTitle(S.cid)+'" salvas neste PC? (os outros continuam com elas)')){ S.msgs[S.cid]=[]; saveMsgs(S.cid); renderMsgs(true); toast('Histórico apagado.'); } };
+  b.append(srow('Apagar histórico da conversa aberta', S.cid ? 'Conversa: '+cidTitle(S.cid) : 'Abra uma conversa antes', clearThis));
+  const clearAll = el('button','btn red sm','Apagar tudo');
+  clearAll.onclick = () => {
+    if(!confirm('Apagar TODAS as mensagens salvas neste PC? Isso não dá pra desfazer. (os outros continuam com as deles)')) return;
+    Object.keys(localStorage).filter(k => k.startsWith('nc_msgs_')).forEach(k => localStorage.removeItem(k));
+    S.msgs = {}; S.unread = {}; store.set('unread', {}); renderAll(); renderMsgs(true); toast('Todas as mensagens deste PC foram apagadas.');
+  };
+  b.append(srow('Apagar todas as mensagens deste PC', 'Amigos e grupos continuam', clearAll));
+}
+async function secVoz(b){
+  b.append(el('h1',null,'Voz e vídeo'));
+  b.append(el('h2',null,'Configurações de voz'));
+  const g1 = el('div','sgrid'); b.append(g1);
+  const inSel = sselect([['', 'Carregando…']], '', ()=>{}), outSel = sselect([['', 'Carregando…']], '', ()=>{});
+  g1.append(sfield('Dispositivo de entrada', inSel), sfield('Dispositivo de saída', outSel));
+  const g2 = el('div','sgrid'); g2.style.marginTop = '16px'; b.append(g2);
+  g2.append(
+    sfield('Volume de entrada', sslider(0, 200, S.cfg.inVol, v => v+'%', v => { S.cfg.inVol = v; applyMic(); }, saveCfg)),
+    sfield('Volume de saída', sslider(0, 200, S.cfg.outVol, v => v+'%', v => { S.cfg.outVol = v; applyMic(); }, saveCfg)));
+  // teste de microfone
+  b.append(el('h2',null,'Teste de microfone'));
+  const tw = el('div','scard');
+  const twTxt = el('div',null,'Clique em "Vamos checar" e fale algo: a barra mostra o seu volume e você ouve a própria voz (use fone pra não dar microfonia).');
+  twTxt.style.cssText = 'color:var(--muted);font-size:14px;margin-bottom:10px'; tw.append(twTxt);
+  const tb = el('button','btn', S.micTesting ? 'Parar de checar' : 'Vamos checar');
+  tb.onclick = async () => { if(S.micTesting) stopMicTest(); else await startMicTest(); tb.textContent = S.micTesting ? 'Parar de checar' : 'Vamos checar'; };
+  const meter = el('div','meter'); const lvl = el('div','lvl'); const thr = el('div','thr'); meter.append(lvl, thr);
+  tw.append(tb, meter); b.append(tw);
+  const pos = db => Math.max(0, Math.min(100, (db + 100))) ;
+  thr.style.left = pos(S.cfg.gateLevel) + '%'; thr.hidden = !S.cfg.gate;
+  window.__micMeter = (db, open) => { lvl.style.width = pos(db) + '%'; lvl.style.background = open ? 'var(--green)' : 'var(--yellow)'; };
+  // sensibilidade
+  b.append(el('h2',null,'Sensibilidade de entrada'));
+  const gs = sslider(-100, 0, S.cfg.gateLevel, v => v+' dB', v => { S.cfg.gateLevel = v; thr.style.left = pos(v)+'%'; }, saveCfg);
+  gs.hidden = !S.cfg.gate;
+  b.append(srow('Só transmitir quando eu falar', 'Corta o microfone quando o som fica abaixo do limite (a marca amarela na barra). Desligado = microfone sempre aberto.',
+    sswitch(S.cfg.gate, v => { S.cfg.gate = v; saveCfg(); gs.hidden = !v; thr.hidden = !v; if(!v && S.micChain){ S.micChain.open = true; S.micChain.gate.gain.value = 1; } })));
+  b.append(gs);
+  // processamento
+  b.append(el('h2',null,'Processamento de voz'));
+  b.append(srow('Supressão de ruído (IA)', 'Corta teclado, ventilador e barulho de fundo, parecido com o Krisp do Discord.', sswitch(S.ns, () => toggleNs())));
+  b.append(srow('Cancelamento de eco', 'Evita que o seu microfone pegue o som das caixas de som.', sswitch(S.cfg.ec, v => { S.cfg.ec = v; saveCfg(); rebuildMic(); })));
+  b.append(srow('Controle automático de ganho', 'Ajusta sozinho o volume do microfone.', sswitch(S.cfg.agc, v => { S.cfg.agc = v; saveCfg(); rebuildMic(); })));
+  // transmissão
+  b.append(el('h2',null,'Transmissão de tela'));
+  b.append(srow('Anti-eco na transmissão', 'Tira a voz de quem está na chamada do som do PC que você transmite, pra ninguém se ouvir de volta.',
+    sswitch(S.cfg.screenEc, v => { S.cfg.screenEc = v; saveCfg(); toast('Vale a partir da próxima transmissão.'); })));
+  b.append(srow('Atenuação', 'Quanto abaixar o som da transmissão enquanto alguém da chamada fala. Mais alto = menos eco, mas o jogo abaixa mais.',
+    sslider(0, 100, S.cfg.duck, v => v+'%', v => { S.cfg.duck = v; if(S.ecNodes) S.ecNodes[1].port.postMessage({duck:v/100}); }, saveCfg)));
+  b.append(srow('Qualidade padrão', null, sselect(Object.entries(QUAL).map(([id,q]) => [id, q.label+' · '+q.fps+'fps']), S.quality, v => { S.quality = v; store.set('quality', v); })));
+  // vídeo
+  b.append(el('h2',null,'Configurações de vídeo'));
+  const camSel = sselect([['', 'Carregando…']], '', ()=>{});
+  const vprev = document.createElement('video'); vprev.className='camprev'; vprev.muted = true; vprev.autoplay = true; vprev.playsInline = true; vprev.hidden = true;
+  const vb = el('button','btn gray', 'Testar vídeo');
+  vb.onclick = async () => {
+    if(camPreview){ stopCamPreview(); vprev.hidden = true; vb.textContent = 'Testar vídeo'; return; }
+    try{ camPreview = await navigator.mediaDevices.getUserMedia({video:{deviceId: S.cfg.camId ? {ideal:S.cfg.camId} : undefined, width:{ideal:1280}, height:{ideal:720}}}); vprev.srcObject = camPreview; vprev.hidden = false; vb.textContent = 'Parar teste'; }
+    catch(e){ toast('Não consegui abrir a câmera ('+e.name+').'); }
+  };
+  b.append(sfield('Câmera', camSel), vb, vprev); vb.style.marginTop = '12px';
+  // listas de dispositivos
+  const [ins, outs, cams] = await Promise.all([deviceOptions('audioinput','Microfone padrão'), deviceOptions('audiooutput','Saída padrão'), deviceOptions('videoinput','Câmera padrão')]);
+  const fill = (sel, opts, val, onchange) => { sel.innerHTML=''; for(const [v,t] of opts){ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.append(o); } sel.value = opts.some(o=>o[0]===val) ? val : ''; sel.onchange = () => onchange(sel.value); };
+  fill(inSel, ins, S.cfg.inputId, v => { S.cfg.inputId = v; saveCfg(); rebuildMic(); });
+  fill(outSel, outs, S.cfg.outputId, v => { S.cfg.outputId = v; saveCfg(); applyOutputDevice(); });
+  fill(camSel, cams, S.cfg.camId, v => { S.cfg.camId = v; saveCfg(); if(camPreview){ stopCamPreview(); vb.click(); } });
+  if(!(window.AudioContext && AudioContext.prototype.setSinkId)) outSel.disabled = true;
+  if(ins.length === 1) inSel.title = 'Entre numa chamada (ou clique em "Vamos checar") uma vez pra ver os nomes dos aparelhos.';
+}
+async function startMicTest(){
+  ensureAudio();
+  if(!S.local.mic){ try{ S.local.mic = await getMic(); S.micTestOnly = true; }catch(e){ return toast('Não consegui abrir o microfone ('+e.name+').'); } }
+  if(S.micChain){ try{ S.micChain.gate.connect(S.micChain.ctx.destination); }catch{} }
+  S.micTesting = true;
+}
+function stopMicTest(){
+  if(S.micTesting && S.micChain){ try{ S.micChain.gate.disconnect(S.micChain.ctx.destination); }catch{} }
+  S.micTesting = false;
+  if(S.micTestOnly && !S.voice){ stopMic(); }
+  S.micTestOnly = false;
+}
+function stopCamPreview(){ if(camPreview){ stopStream(camPreview); camPreview = null; } }
+function secNotif(b){
+  b.append(el('h1',null,'Notificações'));
+  b.append(srow('Sons', 'Som de mensagem nova, de alguém entrando/saindo da chamada e do toque de ligação.', sswitch(S.cfg.sounds, v => { S.cfg.sounds = v; saveCfg(); })));
+  b.append(srow('Notificações na área de trabalho', 'Avisa no canto da tela quando chega mensagem com o app minimizado.',
+    sswitch(S.cfg.notif, async v => {
+      if(v && window.Notification && Notification.permission !== 'granted'){ const p = await Notification.requestPermission().catch(()=> 'denied'); if(p !== 'granted'){ toast('Permissão de notificação negada.'); v = false; } }
+      S.cfg.notif = v; saveCfg(); renderSettings();
+    })));
+}
+function secAparencia(b){
+  b.append(el('h1',null,'Aparência'));
+  b.append(srow('Tamanho da fonte do chat', null, sslider(12, 20, S.cfg.fontSize, v => v+'px', v => { S.cfg.fontSize = v; applyAppearance(); }, saveCfg)));
+  b.append(srow('Modo compacto', 'Mensagens mais juntas e avatares menores.', sswitch(S.cfg.compact, v => { S.cfg.compact = v; saveCfg(); applyAppearance(); })));
+}
+function secAtalhos(b){
+  b.append(el('h1',null,'Atalhos de teclado'));
+  const k = (...keys) => { const w = el('div'); keys.forEach((x,i) => { if(i) w.append(document.createTextNode(' + ')); w.append(el('span','kbd',x)); }); return w; };
+  b.append(srow('Ligar/desligar microfone', null, k('Ctrl','Shift','M')));
+  b.append(srow('Ensurdecer', null, k('Ctrl','Shift','D')));
+  b.append(srow('Fechar configurações e janelas', null, k('Esc')));
+  b.append(srow('Volume de uma pessoa', 'Clique com o botão direito no nome ou no vídeo dela.', k('Botão direito')));
+  const note = el('p',null,'Os atalhos funcionam com o Nosso Cantinho em foco.');
+  note.style.cssText = 'color:var(--muted);font-size:13px;margin-top:16px'; b.append(note);
+}
+function logout(){
+  if(!confirm('Sair do Nosso Cantinho neste PC? Seus amigos, grupos e mensagens continuam salvos aqui pra quando você entrar de novo.')) return;
+  leaveVoice(true);
+  try{ S.peer && S.peer.destroy(); S.alias && S.alias.destroy(); }catch{}
+  store.set('name', ''); location.reload();
+}
+function applyAppearance(){
+  document.documentElement.style.setProperty('--chat-font', S.cfg.fontSize + 'px');
+  document.body.classList.toggle('compact', !!S.cfg.compact);
+}
+applyAppearance();
+
+/* menu de volume da pessoa (botão direito, como no Discord) */
+function openUserMenu(c, x, y){
+  const m = $('#umenu'); m.innerHTML = '';
+  m.append(el('div','uh', nameOf(c)));
+  m.append(el('label',null,'Volume do usuário'));
+  m.append(sslider(0, 200, S.cfg.userVol[c] ?? 100, v => v+'%', v => { S.cfg.userVol[c] = v; applyMic(); }, saveCfg));
+  const mute = el('button','uitem'); mute.append(el('span',null,'Silenciar'), sswitch(S.cfg.userMute[c], v => { S.cfg.userMute[c] = v; saveCfg(); applyMic(); }));
+  m.append(mute);
+  if(isFriend(c)){ const dm = el('button','uitem','Mensagem'); dm.onclick = () => { m.hidden = true; openDM(c); }; m.append(dm); }
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px';
+  m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+}
+document.addEventListener('contextmenu', e => {
+  const t = e.target.closest('[data-user]');
+  if(!t || t.dataset.user === S.code) return;
+  e.preventDefault(); openUserMenu(t.dataset.user, e.clientX, e.clientY);
+});
+document.addEventListener('mousedown', e => { if(!$('#umenu').hidden && !e.target.closest('#umenu')) $('#umenu').hidden = true; });
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ $('#modal').hidden=true; $('#groupModal').hidden=true; $('#umenu').hidden=true; if(!$('#settings').hidden) closeSettings(); }
+  if(e.ctrlKey && e.shiftKey && !e.altKey){
+    const k = e.key.toLowerCase();
+    if(k==='m'){ e.preventDefault(); $('#ubMic').click(); }
+    if(k==='d'){ e.preventDefault(); $('#ubDeaf').click(); }
+  }
+});
 window.addEventListener('beforeunload', () => { try{ for(const c in S.conns) sendTo(c, {t:'state', voice:null}); S.peer && S.peer.destroy(); }catch{} });
 
 // instalar como app de computador (Chrome/Edge)

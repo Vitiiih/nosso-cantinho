@@ -27,6 +27,9 @@ class EchoCancelProcessor extends AudioWorkletProcessor {
     this.sinceEst = 0;
     this.locked = false;
     this.env = 0;
+    this.duckAmt = 0.8;                   // quanto abaixar a transmissão quando alguém da chamada fala (0..1)
+    this.duckGain = 1;
+    this.port.onmessage = e => { if (e.data && typeof e.data.duck === 'number') this.duckAmt = Math.max(0, Math.min(1, e.data.duck)); };
   }
   r(i) { return this.ref[i & (this.R - 1)]; }
   recomputeEnergy() {
@@ -94,10 +97,13 @@ class EchoCancelProcessor extends AudioWorkletProcessor {
       const capIn = [xl, xr];
       const adapt = this.energy > 1e-5;
       const norm = mu / (this.energy + 1e-4);
-      // abaixa um pouco (até -6 dB) o som do PC enquanto alguém da chamada fala: some com o resto do eco
+      // atenuação (como a do Discord): abaixa o som do PC enquanto alguém da chamada fala,
+      // o que some com o resto do eco que o filtro não tirou. Ataque rápido, volta suave (~0,4 s).
       const a = rv < 0 ? -rv : rv;
-      this.env = a > this.env ? a : this.env * 0.99985;
-      const duck = 1 - 0.5 * Math.min(1, this.env / 0.02);
+      this.env = a > this.env ? a : this.env * 0.99995;
+      const target = 1 - this.duckAmt * Math.min(1, this.env / 0.008);
+      this.duckGain += (target - this.duckGain) * (target < this.duckGain ? 0.01 : 0.0004);
+      const duck = this.duckGain;
       for (let ch = 0; ch < 2; ch++) {
         const w = this.w[ch];
         let y = 0;
