@@ -395,6 +395,85 @@ body.desktop #modal,body.desktop .overlay{top:32px}
   .sidebar{width:200px}
   .content.voice #chat{display:none}
 }
+
+/* ===== animações interativas ===== */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+/* barrinha branca do lado dos ícones da esquerda (cresce no hover, como no Discord) */
+.srv::before{content:"";position:absolute;left:-12px;width:4px;height:0;border-radius:0 4px 4px 0;background:#fff;transition:height .25s var(--spring)}
+.srv:hover::before{height:20px}
+.srv.active::before{height:40px}
+.srv{transition:border-radius .25s var(--ease),background .2s,transform .15s var(--spring)}
+.srv:active{transform:scale(.92)}
+.srv.home:hover .heart{transform:none;animation:heartbeat 1s ease-in-out infinite}
+@keyframes heartbeat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.13)}28%{transform:scale(1.04)}}
+/* botões: apertar, levantar, onda do clique */
+.btn,.fbtn,.cbtn,.ibtn,.ch,.sitem,.uitem,.findbtn,.voicebar .vbtns button,.mem,.attach,.pgroup,.opt{position:relative;overflow:hidden;transition:background .15s,color .15s,transform .15s var(--spring),box-shadow .2s}
+.btn:hover,.fbtn:hover{transform:translateY(-1px);box-shadow:0 4px 14px #0000004d}
+.btn:active,.fbtn:active,.ibtn:active,.findbtn:active,.voicebar .vbtns button:active,.attach:active,.opt:active{transform:scale(.95)}
+.cbtn:hover{transform:translateY(-3px);box-shadow:0 8px 18px #0006}
+.cbtn:active{transform:scale(.9)}
+.cbtn svg,.ibtn svg{transition:transform .25s var(--spring)}
+.cbtn.red:hover svg{transform:rotate(-12deg) scale(1.08)}
+.ibtn:hover svg{transform:scale(1.12)}
+.ch:active,.mem:active,.sitem:active,.uitem:active{transform:scale(.98)}
+.attach:hover{transform:rotate(90deg)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;transform:scale(0);animation:rip .55s var(--ease) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+/* interruptores com "elástico" */
+.switch i::after{transition:transform .3s var(--spring),width .15s}
+.switch:active i::after{width:24px}
+.switch input:checked + i::after{transform:translateX(18px)}
+.switch:active input:checked + i::after{transform:translateX(12px)}
+/* janelas e menus */
+.overlay:not([hidden]),#modal:not([hidden]){animation:fadein .18s ease}
+.overlay:not([hidden]) .mbox,#modal:not([hidden]) .mbox{animation:popin .32s var(--spring)}
+@keyframes fadein{from{opacity:0}}
+@keyframes popin{from{opacity:0;transform:scale(.85) translateY(12px)}}
+#settings:not([hidden]){animation:setin .25s var(--ease)}
+#settings.closing{animation:setout .15s ease forwards}
+@keyframes setin{from{opacity:0;transform:scale(1.06)}}
+@keyframes setout{to{opacity:0;transform:scale(1.06)}}
+.sbody-in{animation:secin .25s var(--ease)}
+@keyframes secin{from{opacity:0;transform:translateY(8px)}}
+.umenu:not([hidden]){animation:menuin .18s var(--spring);transform-origin:top left}
+@keyframes menuin{from{opacity:0;transform:scale(.9)}}
+.toast{animation:toastin .35s var(--spring)}
+.toast.out{animation:toastout .3s ease forwards}
+@keyframes toastin{from{opacity:0;transform:translateY(-16px) scale(.95)}}
+@keyframes toastout{to{opacity:0;transform:translateY(-10px)}}
+/* chamada chegando: telefone balançando e anel pulsando */
+#ringModal:not([hidden]) .mbox{animation:popin .32s var(--spring),ringglow 1.6s ease-in-out .3s infinite}
+#ringModal h2{display:inline-block;animation:wiggle 1.2s ease-in-out infinite;transform-origin:20% 60%}
+@keyframes wiggle{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-8deg)}20%,40%{transform:rotate(8deg)}}
+@keyframes ringglow{0%,100%{box-shadow:0 16px 48px #00000080,0 0 0 0 #23a55a66}50%{box-shadow:0 16px 48px #00000080,0 0 0 14px #23a55a00}}
+#ringYes{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #23a55a99}60%{box-shadow:0 0 0 10px #23a55a00}}
+/* mensagens novas entram deslizando */
+.msg.enter{animation:msgin .35s var(--spring)}
+.msg.enter.mine{animation-name:msgmine}
+@keyframes msgin{from{opacity:0;transform:translateY(14px)}}
+@keyframes msgmine{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.msg{transition:background .12s}
+/* alguém digitando: três pontinhos */
+#typing:not(:empty)::before{content:"";display:inline-block;width:6px;height:6px;margin:0 16px 1px 6px;border-radius:50%;background:var(--text);box-shadow:8px 0 0 var(--text),16px 0 0 var(--text);animation:dots 1s infinite;vertical-align:middle}
+@keyframes dots{0%,100%{opacity:.3}50%{opacity:1}}
+/* quem está falando brilha */
+.av.speaking{animation:speak 1.2s ease-in-out infinite}
+@keyframes speak{0%,100%{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--green)}50%{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--green),0 0 12px 4px #23a55a66}}
+.tile{transition:outline-color .15s,box-shadow .25s,transform .25s var(--ease)}
+.tile.speaking{box-shadow:0 0 0 1px var(--green),0 0 22px #23a55a55}
+.tile:hover{transform:translateY(-2px)}
+.tile.tin{animation:tilein .4s var(--spring)}
+@keyframes tilein{from{opacity:0;transform:scale(.85)}}
+.tile .tav{transition:transform .3s var(--spring)}
+.tile.speaking .tav{transform:scale(1.06)}
+.live{animation:pulse 2s ease-in-out infinite}
+/* corações flutuando */
+.fheart{position:fixed;z-index:60;pointer-events:none;font-size:22px;will-change:transform,opacity;animation:float var(--d,2.4s) ease-out forwards}
+@keyframes float{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1;transform:translate(calc(var(--x)*.15),-20px) scale(1.1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.8) rotate(var(--r))}}
+/* desligar animações */
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -591,7 +670,7 @@ function hash(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 const COLORS = ['#5865f2','#eb459e','#3ba55c','#faa61a','#ed4245','#9b59b6','#1abc9c','#e67e22'];
 function avatar(name, key, cls='av'){ const a=el('div',cls); a.style.background=COLORS[parseInt(hash(String(key||name)),36)%COLORS.length]; a.append(document.createTextNode((name||'?').trim().charAt(0).toUpperCase())); return a; }
-function toast(t){ const d=el('div','toast',t); $('#toasts').append(d); setTimeout(()=>d.remove(),5000); }
+function toast(t){ const d=el('div','toast',t); $('#toasts').append(d); setTimeout(()=>d.classList.add('out'),4700); setTimeout(()=>d.remove(),5000); }
 
 const S = {
   uid: store.get('uid',null) || (()=>{ const u=rid(); store.set('uid',u); return u; })(),
@@ -1208,7 +1287,7 @@ function stopStream(st){ if(st) st.getTracks().forEach(t=>t.stop()); }
 
 /* ---------------- configurações (salvas no PC) ---------------- */
 const CFG_DEFAULT = {inVol:100, outVol:100, ec:true, agc:true, gate:false, gateLevel:-50, inputId:'', outputId:'', camId:'',
-  duck:80, screenEc:true, sounds:true, notif:false, fontSize:15, compact:false, userVol:{}, userMute:{}};
+  duck:80, screenEc:true, sounds:true, notif:false, fontSize:15, compact:false, anim:true, userVol:{}, userMute:{}};
 S.cfg = Object.assign({}, CFG_DEFAULT, store.get('cfg', {}));
 if(typeof S.cfg.ns !== 'boolean') S.cfg.ns = store.get('ns', true);
 function saveCfg(){ store.set('cfg', S.cfg); }
@@ -1711,6 +1790,7 @@ function renderMsgs(force){
   const box = $('#msgs');
   if(!S.cid){ box.innerHTML=''; return; }
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  const sameCid = box._cid === S.cid, prevMax = box._max || 0;
   box.innerHTML = '';
   const w = el('div','welcome'), dm = S.cid.startsWith('d-');
   if(dm){ const o=dmOther(S.cid); const a=avatar(nameOf(o), o, 'big'); w.append(a, el('h2',null,nameOf(o)), el('p',null,'Começo da sua conversa com '+nameOf(o)+'. As mensagens ficam salvas nos PCs de vocês.')); }
@@ -1721,7 +1801,9 @@ function renderMsgs(force){
     if(!prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString()){ box.append(el('div','daysep',fmtDay(m.ts))); prev=null; }
     const who = m.code || m.uid;
     const grouped = prev && (prev.code||prev.uid)===who && m.ts-prev.ts < 5*60e3;
-    const row = el('div','msg'+(grouped?' grouped':''));
+    const isNew = sameCid && m.ts > prevMax && animOn();
+    const row = el('div','msg'+(grouped?' grouped':'')+(isNew?' enter'+(who===S.code?' mine':''):''));
+    if(isNew && LOVE.test(m.text||'')) setTimeout(() => loveBurst(row), 120);
     const body = el('div','mbody');
     if(!grouped){
       row.append(avatar(m.name, who));
@@ -1732,6 +1814,7 @@ function renderMsgs(force){
     if(m.file) body.append(fileCard(m));
     row.append(body); box.append(row); prev = m;
   }
+  box._cid = S.cid; box._max = getMsgs(S.cid).reduce((a,m)=>Math.max(a,m.ts||0), 0);
   if(atBottom || force) box.scrollTop = box.scrollHeight;
   renderTyping();
 }
@@ -1743,6 +1826,7 @@ const tiles = {}, audios = {};
 function getTile(key){
   if(tiles[key]) return tiles[key];
   const t = el('div','tile'); t.dataset.key = key;
+  if(animOn()){ t.classList.add('tin'); t.addEventListener('animationend', () => t.classList.remove('tin'), {once:true}); }
   const v = document.createElement('video'); v.autoplay=true; v.playsInline=true;
   const remoteScreen = key.endsWith(':s') && key!=='me:s';
   v.muted = !remoteScreen;
@@ -1992,13 +2076,17 @@ const SECTIONS = [
   ['sep'], ['sair','Sair', 'red'],
 ];
 let curSection = 'conta', camPreview = null;
+let setCloseT = null;
 function openSettings(sec){
   curSection = sec || curSection;
+  clearTimeout(setCloseT); $('#settings').classList.remove('closing');
   $('#settings').hidden = false;
   renderSettings();
 }
 function closeSettings(){
-  $('#settings').hidden = true;
+  const st = $('#settings');
+  if(animOn()){ st.classList.add('closing'); clearTimeout(setCloseT); setCloseT = setTimeout(() => { st.hidden = true; st.classList.remove('closing'); }, 150); }
+  else st.hidden = true;
   stopMicTest(); stopCamPreview(); window.__micMeter = null;
 }
 $('#ubSet').onclick = () => openSettings();
@@ -2169,6 +2257,7 @@ function secAparencia(b){
   b.append(el('h1',null,'Aparência'));
   b.append(srow('Tamanho da fonte do chat', null, sslider(12, 20, S.cfg.fontSize, v => v+'px', v => { S.cfg.fontSize = v; applyAppearance(); }, saveCfg)));
   b.append(srow('Modo compacto', 'Mensagens mais juntas e avatares menores.', sswitch(S.cfg.compact, v => { S.cfg.compact = v; saveCfg(); applyAppearance(); })));
+  b.append(srow('Animações', 'Efeitos ao clicar, mensagens deslizando, corações e brilho de quem está falando.', sswitch(S.cfg.anim, v => { S.cfg.anim = v; saveCfg(); applyAppearance(); })));
 }
 function secAtalhos(b){
   b.append(el('h1',null,'Atalhos de teclado'));
@@ -2189,8 +2278,43 @@ function logout(){
 function applyAppearance(){
   document.documentElement.style.setProperty('--chat-font', S.cfg.fontSize + 'px');
   document.body.classList.toggle('compact', !!S.cfg.compact);
+  document.body.classList.toggle('noanim', !S.cfg.anim);
 }
 applyAppearance();
+
+/* ---------------- animações interativas ---------------- */
+function animOn(){ return S.cfg.anim !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+const LOVE = /(❤|♥|💖|💗|💕|💞|💓|😍|🥰|😘|\bte amo\b|\bamo voc[eê]\b|\bteamo\b)/i;
+const HEARTS = ['❤️','💖','💗','💕','💞','🩷'];
+function heartsAt(x, y, n, spread, rise){
+  if(!animOn()) return;
+  for(let i=0;i<n;i++){
+    const h = el('span','fheart', HEARTS[i % HEARTS.length]);
+    h.style.left = (x - 11) + 'px'; h.style.top = (y - 14) + 'px';
+    h.style.setProperty('--x', ((Math.random()-.5)*spread) + 'px');
+    h.style.setProperty('--y', (-rise*(.6+Math.random()*.6)) + 'px');
+    h.style.setProperty('--r', ((Math.random()-.5)*60) + 'deg');
+    h.style.setProperty('--d', (1.6 + Math.random()*1.2) + 's');
+    h.style.animationDelay = (i*45) + 'ms';
+    h.style.fontSize = (14 + Math.random()*16) + 'px';
+    document.body.append(h); setTimeout(() => h.remove(), 3200 + i*45);
+  }
+}
+function loveBurst(row){ const r = row.getBoundingClientRect(); heartsAt(r.left + Math.min(r.width/2, 260), r.top + r.height/2, 14, 260, 220); }
+// onda ao clicar nos botões
+document.addEventListener('pointerdown', e => {
+  if(e.button !== 0 || !animOn()) return;
+  const b = e.target.closest('.btn,.fbtn,.cbtn,.ibtn,.ch,.sitem,.uitem,.findbtn,.voicebar .vbtns button,.mem,.pgroup,.opt');
+  if(!b) return;
+  const r = b.getBoundingClientRect(), sz = Math.max(r.width, r.height) * 2.2;
+  const s = el('span','rip'); s.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;
+  b.append(s); setTimeout(() => s.remove(), 600);
+}, true);
+// clicar no coração solta coraçõezinhos
+document.addEventListener('click', e => {
+  const h = e.target.closest('.srv.home, .tb-heart'); if(!h) return;
+  const r = h.getBoundingClientRect(); heartsAt(r.left + r.width/2, r.top + r.height/2, 8, 120, 140);
+}, true);
 
 /* menu de volume da pessoa (botão direito, como no Discord) */
 function openUserMenu(c, x, y){
