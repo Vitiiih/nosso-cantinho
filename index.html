@@ -233,6 +233,31 @@ body{background:var(--servers)}
 #login input{border:1px solid var(--line);border-radius:var(--r)}
 .rbadge{border-color:var(--servers)}
 
+/* caixa de mensagem com botão + */
+#composer{margin:0 16px 10px;padding:0 6px 0 4px;display:flex;align-items:center;gap:4px;background:var(--input);border:1px solid var(--line);border-radius:10px}
+#composer:focus-within{border-color:#ffffff26}
+#msgIn{flex:1;min-width:0;background:transparent;border:0!important;border-radius:0;padding:12px 8px}
+.attach{width:32px;height:32px;margin:6px 2px;border-radius:50%;background:#b5bac1;color:var(--input);font-size:22px;font-weight:700;line-height:32px;flex-shrink:0;display:grid;place-items:center;padding-bottom:2px}
+.attach:hover{background:#dbdee1}
+#chat{position:relative}
+#dropHint{position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:14px;background:#5865f226;display:grid;place-items:center;z-index:5;pointer-events:none}
+#dropHint div{background:var(--accent);color:#fff;font-weight:700;padding:12px 20px;border-radius:10px}
+
+/* arquivo dentro da conversa */
+.filemsg{display:flex;align-items:center;gap:12px;margin-top:6px;max-width:440px;background:var(--side);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fico{width:40px;height:48px;display:grid;place-items:center;color:var(--accent);flex-shrink:0}
+.fico svg{width:36px;height:44px}
+.finfo{flex:1;min-width:0}
+.fname{color:#00a8fc;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta{font-size:12px;color:var(--muted)}
+.fbar{height:6px;background:#ffffff14;border-radius:3px;margin-top:6px;overflow:hidden}
+.ffill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s}
+.fstat{font-size:12px;color:var(--muted);margin-top:4px}
+.fstat:empty{display:none}
+.fbtn{background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px;flex-shrink:0}
+.fbtn:hover{background:var(--accent2)}
+.fbtn.gray{background:#4e5058}
+
 /* barra de título escura (app de PC) */
 #titlebar{position:fixed;top:0;left:0;right:0;height:32px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--servers);color:#dbdee1;font-size:13px;font-weight:600;-webkit-app-region:drag;user-select:none;z-index:30}
 #titlebar .tb-heart{position:absolute;left:12px;top:5px;width:22px;height:22px}
@@ -400,7 +425,8 @@ body.desktop #modal,body.desktop .overlay{top:32px}
       <section id="chat" hidden>
         <div id="msgs"></div>
         <div id="typing"></div>
-        <form id="composer"><input id="msgIn" maxlength="4000" autocomplete="off"></form>
+        <form id="composer"><button type="button" class="attach" id="attachBtn" title="Enviar arquivo">+</button><input id="msgIn" maxlength="4000" autocomplete="off"><input type="file" id="fileIn" multiple hidden></form>
+        <div id="dropHint" hidden><div>Solte pra enviar</div></div>
       </section>
       <aside id="profile" hidden></aside>
     </div>
@@ -711,6 +737,10 @@ function sendGroupsTo(c){ for(const g of sharedGroups(c)) sendTo(c, {t:'group', 
 function onIncoming(conn){
   const c = codeOf(conn.peer);
   if(!c || c===S.code){ try{conn.close();}catch{} return; }
+  if(conn.metadata && conn.metadata.t === 'file'){   // canal separado só pra arquivo
+    if(isContact(c)) onFileConn(c, conn); else conn.on('open', () => { try{conn.close();}catch{} });
+    return;
+  }
   if(isContact(c)){
     const cur = S.conns[c];
     if(cur && cur!==conn && cur._out && S.code < c){   // os dois ligaram ao mesmo tempo: fica a de quem tem o menor código
@@ -792,6 +822,9 @@ function onData(c, d){
     case 'stopped': if(KINDS.includes(d.kind)) dropInc(c, d.kind); break;
     case 'group': onGroup(c, d.g); break;
     case 'leave': onLeave(c, d.gid); break;
+    case 'file-req': if(typeof d.id==='string' && /^[0-9a-f]{16}$/.test(d.id)) onFileReq(c, d.id); break;
+    case 'file-gone': { const x = S.xfers[d.id+':'+c]; if(x && x.dir==='recv'){ x.state='gone'; if(x.writable) x.writable.abort().catch(()=>{}); updateFileCards(x.id); } break; }
+    case 'file-cancel': { const x = S.xfers[d.id+':'+c]; if(x && x.state!=='done') cancelXfer(x.key, false); break; }
   }
 }
 function friendOk(c, accepted){
@@ -1315,7 +1348,11 @@ function getMsgs(cid){ return S.msgs[cid] || (S.msgs[cid] = store.get('msgs_'+ci
 function saveMsgs(cid){ if(S.msgs[cid].length>2000) S.msgs[cid] = S.msgs[cid].slice(-2000); store.set('msgs_'+cid, S.msgs[cid]); }
 function clean(m){
   if(!m || typeof m!=='object' || !m.id) return null;
-  return {id:String(m.id).slice(0,40), code:isCode(m.code)?m.code:'', uid:String(m.uid||'').slice(0,40), name:String(m.name||'?').slice(0,32), text:String(m.text||'').slice(0,4000), ts:Number(m.ts)||Date.now()};
+  const out = {id:String(m.id).slice(0,40), code:isCode(m.code)?m.code:'', uid:String(m.uid||'').slice(0,40), name:String(m.name||'?').slice(0,32), text:String(m.text||'').slice(0,4000), ts:Number(m.ts)||Date.now()};
+  const f = m.file;
+  if(f && typeof f==='object' && /^[0-9a-f]{16}$/.test(f.id) && Number.isFinite(+f.size) && +f.size >= 0)
+    out.file = {id:f.id, name:String(f.name||'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,200) || 'arquivo', size:+f.size, type:String(f.type||'').slice(0,100)};
+  return out;
 }
 function addMsgs(cid, list, live){
   const arr = getMsgs(cid), ids = new Set(arr.map(m=>m.id));
@@ -1343,6 +1380,195 @@ $('#composer').onsubmit = e => {
   for(const c of cidMembers(S.cid)) sendTo(c, {t:'msg', cid:S.cid, m});
   renderMsgs(true);
 };
+
+/* ---------------- arquivos: vão direto de um PC pro outro, em partes, sem servidor ---------------- */
+S.files = {};   // id -> File que EU ofereci (vale enquanto o app estiver aberto)
+S.xfers = {};   // id:code -> transferência em andamento
+const CHUNK = 64 * 1024;
+function fmtSize(n){ const u=['B','KB','MB','GB','TB']; let i=0; while(n>=1024 && i<u.length-1){ n/=1024; i++; } return (i? n.toFixed(n<10?1:0) : n)+' '+u[i]; }
+function sendFiles(list){
+  if(!S.cid) return;
+  for(const f of list){
+    const id = rid(8);
+    S.files[id] = f;
+    const m = {id:rid(8), code:S.code, uid:S.uid, name:S.name, text:'', ts:Date.now(), file:{id, name:f.name, size:f.size, type:f.type||''}};
+    addMsgs(S.cid, [m], false);
+    for(const c of cidMembers(S.cid)) sendTo(c, {t:'msg', cid:S.cid, m});
+  }
+  renderMsgs(true);
+}
+$('#attachBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = () => { sendFiles([...$('#fileIn').files]); $('#fileIn').value=''; };
+// arrastar e soltar na conversa
+(() => {
+  const chat = $('#chat'); let depth = 0;
+  const isFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  chat.addEventListener('dragenter', e => { if(!isFiles(e) || !S.cid) return; e.preventDefault(); depth++; $('#dropHint').hidden = false; });
+  chat.addEventListener('dragover', e => { if(isFiles(e) && S.cid) e.preventDefault(); });
+  chat.addEventListener('dragleave', () => { if(--depth <= 0){ depth = 0; $('#dropHint').hidden = true; } });
+  chat.addEventListener('drop', e => { if(!isFiles(e)) return; e.preventDefault(); depth = 0; $('#dropHint').hidden = true; sendFiles([...e.dataTransfer.files]); });
+  // colar um arquivo/print com Ctrl+V
+  $('#msgIn').addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if(fs.length){ e.preventDefault(); sendFiles(fs); } });
+})();
+
+// quem recebe clica "Baixar": escolhe onde salvar e pede o arquivo
+async function requestFile(cid, m){
+  const from = m.code, key = m.file.id+':'+from;
+  if(!isOpen(from)) return toast(nameOf(from)+' está offline. O arquivo só pode ser baixado com a pessoa online.');
+  let writable = null;
+  if(window.showSaveFilePicker){
+    try{
+      const h = await showSaveFilePicker({suggestedName: m.file.name});
+      writable = await h.createWritable();
+    }catch(e){ if(e.name==='AbortError') return; writable = null; }
+  } else if(m.file.size > 1.5*1024**3){
+    if(!confirm('Esse arquivo é grande ('+fmtSize(m.file.size)+') e este navegador vai guardar tudo na memória antes de salvar. Continuar?')) return;
+  }
+  S.xfers[key] = {key, id:m.file.id, peer:from, dir:'recv', name:m.file.name, type:m.file.type, size:m.file.size, bytes:0, state:'wait', writable, wq:Promise.resolve(), chunks:writable?null:[], t0:0};
+  sendTo(from, {t:'file-req', id:m.file.id});
+  updateFileCards(m.file.id);
+}
+function cancelXfer(key, tell){
+  const x = S.xfers[key]; if(!x || x.state==='done') return;
+  x.state = 'cancel';
+  try{ x.conn && x.conn.close(); }catch{}
+  if(x.writable) x.writable.abort().catch(()=>{});
+  x.chunks = null;
+  if(tell) sendTo(x.peer, {t:'file-cancel', id:x.id});
+  updateFileCards(x.id);
+}
+// quem enviou recebe o pedido e abre um canal só pro arquivo
+function onFileReq(c, id){
+  const f = S.files[id];
+  if(!f){ sendTo(c, {t:'file-gone', id}); return; }
+  const key = id+':'+c;
+  if(S.xfers[key] && ['wait','run'].includes(S.xfers[key].state)) return;
+  const x = S.xfers[key] = {key, id, peer:c, dir:'send', name:f.name, size:f.size, bytes:0, state:'wait', t0:0};
+  const conn = S.peer.connect(pid(c), {reliable:true, serialization:'raw', metadata:{t:'file', id}});
+  x.conn = conn;
+  conn.on('open', () => pumpFile(x, conn, f));
+  conn.on('close', () => { if(x.state==='run' || x.state==='wait'){ x.state = x.bytes>=x.size ? 'done' : 'fail'; updateFileCards(id); } });
+  conn.on('error', () => {});
+  updateFileCards(id);
+}
+async function pumpFile(x, conn, f){
+  const dc = conn.dataChannel;
+  dc.bufferedAmountLowThreshold = 1 << 20;
+  x.state = 'run'; x.t0 = performance.now();
+  let off = 0;
+  try{
+    while(off < f.size){
+      if(x.state !== 'run' || dc.readyState !== 'open') throw new Error('parou');
+      const big = await f.slice(off, Math.min(off + 16*CHUNK, f.size)).arrayBuffer();   // lê 1 MB por vez do disco
+      for(let p = 0; p < big.byteLength; p += CHUNK){
+        while(dc.bufferedAmount > 8*1024*1024){
+          await new Promise(r => { const t = setTimeout(r, 200); dc.onbufferedamountlow = () => { clearTimeout(t); dc.onbufferedamountlow = null; r(); }; });
+          if(x.state !== 'run' || dc.readyState !== 'open') throw new Error('parou');
+        }
+        dc.send(big.slice(p, Math.min(p + CHUNK, big.byteLength)));
+      }
+      off += big.byteLength; x.bytes = off;
+      updateFileCards(x.id);
+    }
+    // espera esvaziar o buffer antes de dar como enviado
+    while(dc.bufferedAmount > 0 && dc.readyState === 'open') await new Promise(r => setTimeout(r, 100));
+    if(x.state === 'run'){ x.state = 'done'; updateFileCards(x.id); }
+  }catch{
+    if(x.state === 'run'){ x.state = 'fail'; updateFileCards(x.id); }
+  }
+}
+// quem recebe: o canal do arquivo chega aqui
+function onFileConn(c, conn){
+  const id = conn.metadata && conn.metadata.id, key = id+':'+c, x = S.xfers[key];
+  if(!x || x.dir!=='recv' || x.state!=='wait'){ conn.on('open', () => { try{ conn.close(); }catch{} }); return; }
+  x.conn = conn; x.state = 'run'; x.t0 = performance.now();
+  conn.on('data', d => {
+    if(x.state !== 'run') return;
+    const buf = d instanceof ArrayBuffer ? d : (d && d.buffer instanceof ArrayBuffer ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : null);
+    if(!buf) return;
+    x.bytes += buf.byteLength;
+    if(x.writable){ const w = x.writable; x.wq = x.wq.then(() => w.write(new Uint8Array(buf))); }
+    else x.chunks.push(buf);
+    if(x.bytes >= x.size) finishRecv(x);
+    else updateFileCards(x.id);
+  });
+  conn.on('close', () => { if(x.state === 'run' && x.bytes < x.size){ x.state = 'fail'; if(x.writable) x.writable.abort().catch(()=>{}); x.chunks = null; updateFileCards(x.id); } });
+  updateFileCards(x.id);
+}
+async function finishRecv(x){
+  x.state = 'saving'; updateFileCards(x.id);
+  try{
+    if(x.writable){ await x.wq; await x.writable.close(); }
+    else {
+      const url = URL.createObjectURL(new Blob(x.chunks, {type: x.type || 'application/octet-stream'}));
+      x.chunks = null;
+      const a = el('a'); a.href = url; a.download = x.name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    x.state = 'done'; toast('"'+x.name+'" baixado ✓');
+  }catch(e){ x.state = 'fail'; toast('Não consegui salvar o arquivo ('+e.name+').'); }
+  try{ x.conn && x.conn.close(); }catch{}
+  updateFileCards(x.id);
+}
+// cartão do arquivo dentro da conversa
+function fileStatus(m){
+  const f = m.file, mine = m.code === S.code;
+  const xs = Object.values(S.xfers).filter(x => x.id === f.id);
+  const pct = x => Math.min(100, Math.floor(x.bytes * 100 / Math.max(1, x.size)));
+  const speed = x => { const s = (performance.now() - x.t0) / 1000; return s > 0.5 ? ' · ' + fmtSize(x.bytes / s) + '/s' : ''; };
+  if(mine){
+    const run = xs.filter(x => x.state==='run' || x.state==='wait');
+    if(run.length) return {text: run.map(x => 'Enviando pra '+nameOf(x.peer)+' '+pct(x)+'%'+speed(x)).join(' · '), pct: pct(run[0]), cancel: run[0].key};
+    const done = xs.filter(x => x.state==='done').map(x => nameOf(x.peer));
+    if(done.length) return {text: 'Baixado por '+[...new Set(done)].join(', ')+' ✓'};
+    return {text: S.files[f.id] ? 'Disponível enquanto você estiver com o app aberto' : 'Não está mais disponível (o app foi reaberto)'};
+  }
+  const x = xs.find(x => x.dir==='recv');
+  if(x){
+    if(x.state==='wait') return {text:'Aguardando '+nameOf(m.code)+'…', cancel:x.key};
+    if(x.state==='run') return {text:'Baixando '+pct(x)+'% · '+fmtSize(x.bytes)+' de '+fmtSize(x.size)+speed(x), pct:pct(x), cancel:x.key};
+    if(x.state==='saving') return {text:'Salvando…', pct:100};
+    if(x.state==='done') return {text:'Baixado ✓', again:true};
+    if(x.state==='fail') return {text:'A transferência caiu.', retry:true};
+    if(x.state==='cancel') return {text:'Cancelado.', retry:true};
+    if(x.state==='gone') return {text:'Não está mais disponível (quem enviou reabriu o app).'};
+  }
+  return {text: online(m.code) ? '' : nameOf(m.code)+' está offline', download:true};
+}
+function fileCard(m){
+  const card = el('div','filemsg'); card.dataset.file = m.file.id; card._m = m;
+  const ic = el('div','fico'); ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5z"/></svg>';
+  const info = el('div','finfo');
+  info.append(el('div','fname', m.file.name), el('div','fmeta', fmtSize(m.file.size)));
+  const bar = el('div','fbar'); bar.append(el('div','ffill'));
+  info.append(bar, el('div','fstat'));
+  const btn = el('button','fbtn');
+  card.append(ic, info, btn);
+  paintFileCard(card);
+  return card;
+}
+function paintFileCard(card){
+  const m = card._m, st = fileStatus(m), btn = card.querySelector('.fbtn');
+  card.querySelector('.fstat').textContent = st.text || '';
+  const bar = card.querySelector('.fbar');
+  bar.hidden = st.pct == null; if(st.pct != null) bar.firstChild.style.width = st.pct + '%';
+  btn.hidden = false; btn.onclick = null;
+  if(st.cancel){ btn.textContent = 'Cancelar'; btn.className = 'fbtn gray'; btn.onclick = () => cancelXfer(st.cancel, true); }
+  else if(st.download || st.retry){ btn.textContent = st.retry ? 'Tentar de novo' : 'Baixar'; btn.className = 'fbtn'; btn.onclick = () => { delete S.xfers[m.file.id+':'+m.code]; requestFile(S.cid, m); }; }
+  else if(st.again){ btn.textContent = 'Baixar de novo'; btn.className = 'fbtn gray'; btn.onclick = () => { delete S.xfers[m.file.id+':'+m.code]; requestFile(S.cid, m); }; }
+  else btn.hidden = true;
+}
+let fileCardTimer = {};
+function updateFileCards(id){
+  if(fileCardTimer[id]) return;
+  fileCardTimer[id] = setTimeout(() => {
+    delete fileCardTimer[id];
+    document.querySelectorAll('.filemsg[data-file="'+id+'"]').forEach(paintFileCard);
+  }, 150);
+}
+window.addEventListener('beforeunload', e => {
+  if(Object.values(S.xfers).some(x => x.state==='run')){ e.preventDefault(); e.returnValue = ''; }
+});
 $('#msgIn').addEventListener('input', () => {
   if(S.cid && Date.now()-S.lastTypingSent > 2500){ S.lastTypingSent=Date.now(); for(const c of cidMembers(S.cid)) sendTo(c, {t:'typing', cid:S.cid}); }
 });
@@ -1379,7 +1605,8 @@ function renderMsgs(force){
       const head = el('div'); head.append(el('span','mname',m.name), el('span','mtime',fmtTime(m.ts)));
       body.append(head);
     } else row.title = fmtTime(m.ts);
-    const t = el('div','mtext'); linkify(t, m.text); body.append(t);
+    if(m.text){ const t = el('div','mtext'); linkify(t, m.text); body.append(t); }
+    if(m.file) body.append(fileCard(m));
     row.append(body); box.append(row); prev = m;
   }
   if(atBottom || force) box.scrollTop = box.scrollHeight;

@@ -70,7 +70,8 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   const ses = session.defaultSession;
 
-  const allowed = ['media', 'display-capture', 'notifications', 'clipboard-sanitized-write', 'fullscreen'];
+  // fileSystem: salvar arquivos recebidos direto no disco (arquivos gigantes sem ocupar memória)
+  const allowed = ['media', 'display-capture', 'notifications', 'clipboard-sanitized-write', 'fullscreen', 'fileSystem'];
   ses.setPermissionRequestHandler((_wc, perm, cb, details) => {
     cb(allowed.includes(perm) && String(details.requestingUrl || '').startsWith(ORIGIN));
   });
