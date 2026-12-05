@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nosso Cantinho</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -474,6 +474,68 @@ body.desktop #modal,body.desktop .overlay{top:32px}
 /* desligar animações */
 body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== celular (estilo Discord mobile: lista OU conversa, uma de cada vez) ===== */
+#mBack{display:none}
+body.mob #app{height:100dvh}
+body.mob .frame{margin-top:0;border:0;border-radius:0}
+body.mob.mnav main{display:none}
+body.mob.mnav .sidebar{flex:1;width:auto;border-right:0}
+body.mob:not(.mnav) .servers,body.mob:not(.mnav) .sidebar{display:none}
+body.mob #mBack{display:grid;margin-left:-6px}
+body.mob #mBack svg{width:24px;height:24px}
+body.mob .topbar{padding:0 8px;gap:4px;padding-top:env(safe-area-inset-top);height:calc(48px + env(safe-area-inset-top))}
+body.mob .servers,body.mob .srv-name{padding-top:calc(8px + env(safe-area-inset-top))}
+body.mob .srv-name{height:calc(48px + env(safe-area-inset-top))}
+body.mob #title{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden}
+body.mob #pstatus,body.mob #net,body.mob #installBtn,body.mob #profileBtn,body.mob #profile{display:none!important}
+body.mob .topbar .sp{display:none}
+body.mob .dock{margin-bottom:calc(8px + env(safe-area-inset-bottom))}
+body.mob #composer{margin-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.mob input,body.mob select,body.mob textarea,body.mob #msgIn{font-size:16px}
+body.mob .ch{padding:10px;font-size:16px}
+body.mob .ch.dm{padding:8px}
+body.mob .ch .av{width:36px;height:36px}
+body.mob .msg{gap:12px;padding:2px 12px}
+body.mob .msg.grouped{padding-left:64px}
+body.mob .welcome h2{font-size:24px}
+body.mob .welcome p{font-size:14px}
+body.mob #friends{padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+body.mob .frow code{font-size:17px;min-width:0}
+body.mob .frow input{min-width:0}
+body.mob .fcard .frow{flex-direction:column;align-items:stretch}
+body.mob .fcard .frow > *{width:100%;flex:0 0 auto;box-sizing:border-box;text-align:center}
+body.mob .fcard .frow input{text-align:left}
+body.mob .fcard .frow code{text-align:left;overflow:hidden;text-overflow:ellipsis}
+body.mob .fitem{padding:10px 6px;gap:8px;flex-wrap:wrap}
+/* chamada */
+body.mob .content.voice.chaton #stage{display:none}
+body.mob .content.voice.chaton #chat{display:flex!important;flex:1;border-left:0}
+body.mob #tiles{padding:8px;gap:8px}
+body.mob #tiles:not(.spot) .tile{flex:1 1 100%;max-width:100%;min-width:0}
+body.mob #tiles.spot .smalls{overflow-x:auto;justify-content:flex-start}
+body.mob .controls{gap:10px;padding:10px 8px calc(12px + env(safe-area-inset-bottom))}
+body.mob .cbtn{width:50px;height:50px}
+body.noscreen #cScreen,body.noscreen #vbScreen{display:none}
+/* configurações */
+body.mob #settings{flex-direction:column}
+body.mob .snav{flex:0 0 auto;display:block;border-bottom:1px solid var(--line);padding-right:50px}
+body.mob .snav-in{width:auto;display:flex;gap:4px;overflow-x:auto;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 8px;scrollbar-width:none}
+body.mob .snav .shead,body.mob .snav .ssep,body.mob .snav .sver{display:none}
+body.mob .snav .sitem{width:auto;white-space:nowrap;margin:0;flex-shrink:0}
+body.mob .sbody{flex:1;min-height:0}
+body.mob .sbody-in{padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+body.mob .sclose{top:calc(6px + env(safe-area-inset-top));right:8px}
+body.mob .sclose span{width:32px;height:32px}
+body.mob .sclose small{display:none}
+body.mob .srow{flex-wrap:wrap;gap:10px}
+body.mob .srow .slabel{flex:1 1 200px}
+body.mob .sslider{flex:1 1 100%}
+body.mob .umenu{width:min(260px,calc(100vw - 16px))}
+body.mob .mbox{padding:18px}
+body.mob [data-user]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.mob .tile:hover{transform:none}
+@media (hover:none){ .tvol{opacity:1} }
 </style>
 </head>
 <body>
@@ -520,6 +582,7 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
   </aside>
   <main>
     <header class="topbar">
+      <button class="ibtn" id="mBack" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span id="title"></span>
       <span id="pstatus"></span>
       <span class="sp"></span>
@@ -683,7 +746,7 @@ const S = {
   requests:{},                        // code -> {name, conn}
   peer:null, conns:{}, dialAt:{}, lastSeen:{},
   ps:{},                              // presença: code -> {online,name,uid,voice,micOn,deaf,cam,screen}
-  space:'home', cid:null, view:'friends', chatOpen: innerWidth > 1200,
+  space:'home', cid:null, view:'friends', chatOpen: innerWidth > 1200, mpane:'nav',
   voice:null, micOn:store.get('micOn',true), deaf:false, quality:store.get('quality','1080p60'),
   local:{mic:null,cam:null,screen:null}, out:{}, inc:{}, remote:{},
   msgs:{}, unread:store.get('unread',{}), focus:null, typing:{}, lastTypingSent:0, ring:null,
@@ -819,16 +882,16 @@ function enter(name){
 
 /* ---------------- navegação ---------------- */
 function goHome(){ S.space='home'; S.cid=null; S.view='friends'; renderAll(); }
-function openDM(c){ S.space='home'; S.cid=dmId(c); S.view='text'; clearUnread(S.cid); renderAll(); renderMsgs(true); $('#msgIn').focus(); }
+function openDM(c){ S.mpane='main'; S.space='home'; S.cid=dmId(c); S.view='text'; clearUnread(S.cid); renderAll(); renderMsgs(true); if(!MOBQ.matches) $('#msgIn').focus(); }
 function openGroup(id, view){
   const g = S.groups[id]; if(!g) return goHome();
-  S.space=id; S.cid='g-'+id; S.view = view || 'text';
+  S.mpane='main'; S.space=id; S.cid='g-'+id; S.view = view || 'text';
   if(S.view==='text') clearUnread(S.cid);
   renderAll(); renderMsgs(true);
 }
 function openVoiceView(){
   if(!S.voice) return;
-  S.cid = S.voice; S.view = 'voice';
+  S.mpane='main'; S.cid = S.voice; S.view = 'voice';
   S.space = S.voice.startsWith('g-') ? S.voice.slice(2) : 'home';
   renderAll(); renderMsgs(true);
 }
@@ -2044,17 +2107,41 @@ function renderAll(){
   $('#friends').hidden = v!=='friends';
   $('#stage').hidden = v!=='voice';
   $('#content').classList.toggle('voice', v==='voice');
+  $('#content').classList.toggle('chaton', v==='voice' && S.chatOpen);
   $('#chat').hidden = v==='friends' || (v==='voice' && !S.chatOpen);
   if(cid && chatVisible(cid)) clearUnread(cid);
   if(v==='friends') renderFriends();
-  renderRail(); renderNav(); renderBadge(); renderStage();
+  renderRail(); renderNav(); renderBadge(); renderStage(); applyMob();
 }
 
 $('#callBtn').onclick = () => { if(S.cid) joinVoice(S.cid); };
 $('#videoBtn').onclick = async () => { if(!S.cid) return; await joinVoice(S.cid); if(S.voice && !S.local.cam) toggleCam(); };
 S.showProfile = store.get('showProfile', true);
 $('#profileBtn').onclick = () => { S.showProfile = !S.showProfile; store.set('showProfile', S.showProfile); renderAll(); };
-$('#findBtn').onclick = () => { goHome(); setTimeout(() => $('#addIn').focus(), 0); };
+$('#findBtn').onclick = () => { S.mpane='main'; goHome(); setTimeout(() => $('#addIn').focus(), 0); };
+
+/* celular: mostra a lista OU a conversa, como o Discord no celular */
+const MOBQ = matchMedia('(max-width: 760px)');
+function applyMob(){
+  const m = MOBQ.matches;
+  document.body.classList.toggle('mob', m);
+  document.body.classList.toggle('mnav', m && S.mpane==='nav');
+}
+MOBQ.addEventListener('change', applyMob);
+if(!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) document.body.classList.add('noscreen');
+$('#mBack').onclick = () => { S.mpane='nav'; applyMob(); };
+$('#rail').addEventListener('click', () => { if(MOBQ.matches){ S.mpane='nav'; applyMob(); } });
+$('#nav').addEventListener('click', e => { if(MOBQ.matches && e.target.closest('.ch')){ S.mpane='main'; applyMob(); } });
+applyMob();
+// segurar o dedo em alguém = menu de volume (no celular não existe botão direito)
+let lpT = null, lpAt = 0;
+document.addEventListener('touchstart', e => {
+  if(!$('#umenu').hidden && !e.target.closest('#umenu') && Date.now()-lpAt > 600) $('#umenu').hidden = true;
+  const t = e.target.closest('[data-user]'); if(!t || t.dataset.user === S.code) return;
+  const p = e.touches[0], x = p.clientX, y = p.clientY;
+  clearTimeout(lpT); lpT = setTimeout(() => { lpAt = Date.now(); openUserMenu(t.dataset.user, x, y); if(navigator.vibrate) navigator.vibrate(15); }, 500);
+}, {passive:true});
+['touchend','touchmove','touchcancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpT), {passive:true}));
 // barra de título escura no app de PC (quando a janela usa a barra desenhada pelo app)
 if(navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible){
   document.body.classList.add('desktop');
@@ -2335,7 +2422,7 @@ document.addEventListener('contextmenu', e => {
   if(!t || t.dataset.user === S.code) return;
   e.preventDefault(); openUserMenu(t.dataset.user, e.clientX, e.clientY);
 });
-document.addEventListener('mousedown', e => { if(!$('#umenu').hidden && !e.target.closest('#umenu')) $('#umenu').hidden = true; });
+document.addEventListener('mousedown', e => { if(Date.now()-lpAt < 800) return; if(!$('#umenu').hidden && !e.target.closest('#umenu')) $('#umenu').hidden = true; });
 
 document.addEventListener('keydown', e => {
   if(e.key==='Escape'){ $('#modal').hidden=true; $('#groupModal').hidden=true; $('#umenu').hidden=true; if(!$('#settings').hidden) closeSettings(); }
