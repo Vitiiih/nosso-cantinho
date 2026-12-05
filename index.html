@@ -1346,6 +1346,18 @@ function leaveVoice(silent){
   if(S.view==='voice' && S.cid===was) S.view = 'text';
   renderAll(); renderMsgs(true);
 }
+// o iPhone às vezes bloqueia o som até a pessoa tocar na tela
+let tapAsked = false;
+function needTap(e){
+  if(tapAsked || (e && e.name && e.name !== 'NotAllowedError')) return; tapAsked = true;
+  toast('Toque em qualquer lugar da tela pra ouvir a chamada.');
+  const go = () => {
+    tapAsked = false; ensureAudio();
+    document.querySelectorAll('audio.remote').forEach(a => { if(a.srcObject) a.play().catch(()=>{}); });
+    document.querySelectorAll('video').forEach(v => { if(v.srcObject && v.paused) v.play().catch(()=>{}); });
+  };
+  document.addEventListener('touchend', go, {once:true}); document.addEventListener('click', go, {once:true});
+}
 function stopStream(st){ if(st) st.getTracks().forEach(t=>t.stop()); }
 
 /* ---------------- configurações (salvas no PC) ---------------- */
@@ -1359,12 +1371,15 @@ function saveCfg(){ store.set('cfg', S.cfg); }
 S.ns = S.cfg.ns;
 S.micRaw = null; S.nsCtx = null; S.micChain = null;
 let nsWasm = null;
+// iPhone/iPad (Safari): o processamento de áudio próprio costuma sair mudo lá, então usa o caminho simples
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1) || /[?&]ios=1/.test(location.search);
 // Caminho do microfone: dispositivo → supressão de ruído (RNNoise) → volume de entrada → "portão" de sensibilidade → chamada
 async function getMic(){
   const c = S.cfg;
   const raw = await navigator.mediaDevices.getUserMedia({audio:{
     deviceId: c.inputId ? {ideal:c.inputId} : undefined,
-    echoCancellation:c.ec, autoGainControl:c.agc, noiseSuppression:!S.ns, channelCount:1}});
+    echoCancellation:c.ec, autoGainControl:c.agc, noiseSuppression: IS_IOS ? true : !S.ns, channelCount:1}});
+  if(IS_IOS){ S.micRaw = null; S.micChain = null; return raw; }   // supressão de ruído do próprio iPhone
   try{
     const ctx = new AudioContext({sampleRate:48000});
     let node = ctx.createMediaStreamSource(raw);
@@ -1496,6 +1511,7 @@ function stopScreenStreams(){
 S.mix = null; S.mixSrc = {}; S.screenRaw = null; S.ecNodes = null;
 function ensureMix(){
   if(S.mix){ if(S.mix.ctx.state==='suspended') S.mix.ctx.resume().catch(()=>{}); return S.mix; }
+  if(IS_IOS) return null;   // no iPhone as vozes tocam direto pelo <audio>
   try{
     const ctx = new AudioContext({sampleRate:48000, latencyHint:'interactive'});
     const master = ctx.createGain(); master.connect(ctx.destination);
@@ -1908,7 +1924,7 @@ function getTile(key){
   return tiles[key] = t;
 }
 function setVideo(t, stream){
-  if(t.video.srcObject !== (stream||null)){ t.video.srcObject = stream || null; if(stream) t.video.play().catch(()=>{}); }
+  if(t.video.srcObject !== (stream||null)){ t.video.srcObject = stream || null; if(stream) t.video.play().catch(needTap); }
   t.classList.toggle('hasvid', !!stream);
 }
 function setAvatar(t, name, key, speakKey){
@@ -1924,7 +1940,7 @@ function renderStage(){
     const st = S.voice && S.remote[c] && S.remote[c].mic;
     let a = audios[c];
     if(st && !a){ a = audios[c] = document.createElement('audio'); a.className='remote'; a.autoplay = true; document.body.append(a); }
-    if(a && a.srcObject !== (st||null)){ a.srcObject = st || null; if(st) a.play().catch(()=>{}); }
+    if(a && a.srcObject !== (st||null)){ a.srcObject = st || null; if(st) a.play().catch(needTap); }
     mixRemote(c, st || null);
     meter(c, st || null);
   }
@@ -1952,7 +1968,7 @@ function renderStage(){
     tiles[S.focus].classList.add('big'); box.append(tiles[S.focus]);
     const sm = el('div','smalls'); visible.filter(k=>k!==S.focus).forEach(k=>sm.append(tiles[k])); box.append(sm);
   } else { box.className=''; visible.forEach(k=>box.append(tiles[k])); }
-  visible.forEach(k => { const v=tiles[k].video; if(v.srcObject && v.paused) v.play().catch(()=>{}); });
+  visible.forEach(k => { const v=tiles[k].video; if(v.srcObject && v.paused) v.play().catch(needTap); });
   applyMic();
 }
 
