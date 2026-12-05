@@ -536,6 +536,25 @@ body.mob .mbox{padding:18px}
 body.mob [data-user]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.mob .tile:hover{transform:none}
 @media (hover:none){ .tvol{opacity:1} }
+
+/* ===== tela cheia e celular deitado ===== */
+.tfs{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:8px;background:#000b;color:#fff;display:none;place-items:center;opacity:0;transition:opacity .15s,transform .15s;z-index:2}
+.tfs svg{width:20px;height:20px}
+.tfs:active{transform:scale(.9)}
+.tile.hasvid .tfs{display:grid}
+.tile:hover .tfs{opacity:1}
+.smalls .tfs{display:none!important}
+@media (hover:none){ .tile.hasvid .tfs{opacity:1} }
+body.ios .tvol{display:none}
+body.mob #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box}
+body.mob.land .topbar{height:calc(40px + env(safe-area-inset-top))}
+body.mob.land .content.voice:not(.chaton) #tiles{padding:6px 6px 0}
+body.mob.land #tiles.spot .smalls{display:none}
+body.mob.land #tiles.spot .tile.big{max-height:100%}
+body.mob.land #tiles:not(.spot) .tile{flex:1 1 calc(50% - 8px);max-width:calc(50% - 4px);max-height:100%}
+body.mob.land .controls{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000a);pointer-events:none}
+body.mob.land .controls .cbtn{pointer-events:auto;width:44px;height:44px}
+body.mob.land .controls .cbtn svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1919,10 +1938,28 @@ function getTile(key){
     r.onclick = e => e.stopPropagation();
     vol.append(r); t.append(vol);
   }
+  const fs = el('button','tfs'); fs.title = 'Tela cheia';
+  fs.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  fs.onclick = e => { e.stopPropagation(); goFull(t); };
+  t.append(fs);
+  // ao sair do player do iPhone o vídeo às vezes pausa
+  v.addEventListener('webkitendfullscreen', () => v.play().catch(()=>{}));
   t.onclick = () => { S.focus = S.focus===key ? null : key; renderStage(); };
-  t.ondblclick = e => { e.stopPropagation(); if(document.fullscreenElement) document.exitFullscreen(); else t.requestFullscreen().catch(()=>{}); };
+  t.ondblclick = e => { e.stopPropagation(); goFull(t); };
   return tiles[key] = t;
 }
+// tela cheia: no iPhone abre o player do próprio Safari (gira junto com o celular)
+function goFull(t){
+  const v = t.video;
+  if(document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  const canEl = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if(!canEl && v.webkitEnterFullscreen){ try{ v.webkitEnterFullscreen(); }catch{} return; }
+  const req = t.requestFullscreen || t.webkitRequestFullscreen;
+  if(req){
+    Promise.resolve(req.call(t)).then(() => { if(MOBQ.matches && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }).catch(() => { if(v.webkitEnterFullscreen) try{ v.webkitEnterFullscreen(); }catch{} });
+  } else if(v.webkitEnterFullscreen){ try{ v.webkitEnterFullscreen(); }catch{} }
+}
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && screen.orientation && screen.orientation.unlock) try{ screen.orientation.unlock(); }catch{} });
 function setVideo(t, stream){
   if(t.video.srcObject !== (stream||null)){ t.video.srcObject = stream || null; if(stream) t.video.play().catch(needTap); }
   t.classList.toggle('hasvid', !!stream);
@@ -2137,13 +2174,17 @@ $('#profileBtn').onclick = () => { S.showProfile = !S.showProfile; store.set('sh
 $('#findBtn').onclick = () => { S.mpane='main'; goHome(); setTimeout(() => $('#addIn').focus(), 0); };
 
 /* celular: mostra a lista OU a conversa, como o Discord no celular */
-const MOBQ = matchMedia('(max-width: 760px)');
+const MOBQ = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 520px)');
+const LANDQ = matchMedia('(orientation: landscape)');
 function applyMob(){
   const m = MOBQ.matches;
   document.body.classList.toggle('mob', m);
   document.body.classList.toggle('mnav', m && S.mpane==='nav');
+  document.body.classList.toggle('land', m && LANDQ.matches);
+  document.body.classList.toggle('ios', IS_IOS);
 }
 MOBQ.addEventListener('change', applyMob);
+LANDQ.addEventListener('change', applyMob);
 if(!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) document.body.classList.add('noscreen');
 $('#mBack').onclick = () => { S.mpane='nav'; applyMob(); };
 $('#rail').addEventListener('click', () => { if(MOBQ.matches){ S.mpane='nav'; applyMob(); } });
